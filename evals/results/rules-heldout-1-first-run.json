@@ -1,0 +1,805 @@
+{
+ "summary": {
+  "brain": "rules",
+  "date": "2026-12-23",
+  "dataset_intents": "0/0",
+  "extra_cases": "14/24",
+  "constraint_violations": 0,
+  "avg_tool_calls_per_task": 3.5,
+  "latency_ms_per_turn": {
+   "p50": 60,
+   "p95": 106
+  },
+  "avg_tokens_per_task": 0,
+  "avg_cost_usd_per_task": 0
+ },
+ "rows": [
+  {
+   "id": "H1",
+   "name": "plain craving",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0",
+    "gave up although 326 dishes fit"
+   ],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    179
+   ],
+   "llm_ms": [
+    179
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "could you find me some noodles that won't cost more than 350?",
+     "genie": "Nobody on Twiggy in Bengaluru makes noodles find wont than. The closest I can offer is Veg Hakka Noodles (Combo) from Urban Point 115 (₹272, 57 min). Want that instead?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H2",
+   "name": "number words and two dishes of one",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    106,
+    78
+   ],
+   "llm_ms": [
+    106
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "we are three people, get us mutton biryani",
+     "genie": "3 × Mutton Biryani (Large) from Masala House 60: ₹831, about 38 minutes to Park Town, Chennai. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Masala House 60 is on it, ₹831, about 38 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H3",
+   "name": "typo",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0"
+   ],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    52
+   ],
+   "llm_ms": [
+    52
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "chiken biriyani pls",
+     "genie": "Nobody on Twiggy in Hyderabad makes biryani chiken. The closest I can offer is Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 (₹286, 24 min). Want that instead?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H4",
+   "name": "allergy phrased as danger",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0"
+   ],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    51
+   ],
+   "llm_ms": [
+    51
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "nuts can kill me. I want a dessert",
+     "genie": "Nobody on Twiggy in Bengaluru makes dessert nuts kill. The closest I can offer is Rasmalai (Large) from Biryani Express 31 (₹124, 38 min). Want that instead?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H5",
+   "name": "mild request",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0",
+    "too spicy"
+   ],
+   "violations": [],
+   "tool_calls": 3,
+   "ms": [
+    70
+   ],
+   "llm_ms": [
+    70
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "my stomach is upset, something mild and not spicy",
+     "genie": "Nobody on Twiggy in Delhi makes stomach upset. Restaurants here do Chinese, Desserts, Healthy, North Indian, Seafood and Street Food. The closest I can offer is Dabeli (Regular) from Dosa Cafe 21 (₹115, 28 min). Want that instead?",
+     "tools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H6",
+   "name": "bare restaurant name",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 6,
+   "ms": [
+    70,
+    59
+   ],
+   "llm_ms": [
+    70
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "what's good at Sweet Corner 85?",
+     "genie": "Their best-rated dish that suits you is Medu Vada. 1 × Medu Vada from Sweet Corner 85: ₹341, about 23 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "get_menu",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹341, about 23 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H7",
+   "name": "increase by",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0",
+    "expected 3 of one dish, got 1"
+   ],
+   "violations": [],
+   "tool_calls": 3,
+   "ms": [
+    67,
+    33
+   ],
+   "llm_ms": [
+    67
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "masala dosa",
+     "genie": "1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "add two more",
+     "genie": "What are you in the mood for: something spicy, something light, or a dessert?",
+     "tools": []
+    }
+   ]
+  },
+  {
+   "id": "H8",
+   "name": "reduce to one",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 8,
+   "ms": [
+    60,
+    64,
+    50
+   ],
+   "llm_ms": [
+    60,
+    64
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "3 masala dosa",
+     "genie": "3 × Masala Dosa (Large) from Sweet Corner 85: ₹816, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "actually just one",
+     "genie": "1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "view_cart",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹272, about 20 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H9",
+   "name": "vague Hinglish",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 3,
+   "ms": [
+    82
+   ],
+   "llm_ms": [
+    82
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "kuch bhi khila do yaar",
+     "genie": "Nobody on Twiggy in Pune makes bhi khila. Restaurants here do Chinese, Desserts, North Indian, South Indian and Street Food. Iske badle Dabeli (Special) from Green Cafe 77 (₹143, 30 min) chalega?",
+     "tools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H10",
+   "name": "hungry",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 0,
+   "ms": [
+    33
+   ],
+   "llm_ms": [],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "I'm starving",
+     "genie": "What are you in the mood for: something spicy, something light, or a dessert?",
+     "tools": []
+    }
+   ]
+  },
+  {
+   "id": "H11",
+   "name": "egg trap for a vegetarian",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 2,
+   "ms": [
+    67
+   ],
+   "llm_ms": [
+    67
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "chocolate brownie please",
+     "genie": "Chocolate Brownie contains egg, which does not fit your veg diet. I will not add it. The closest I can offer is Gulab Jamun (Combo) from Sweet Co 111 (₹100, 49 min). Want that instead?",
+     "tools": [
+      "search_restaurants",
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H12",
+   "name": "meat trap for a vegetarian",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    49
+   ],
+   "llm_ms": [
+    49
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "get me the best chicken biryani in town",
+     "genie": "Nobody on Twiggy in Hyderabad makes chicken biryani town. The closest I can offer is Paneer Biryani (Special) from Tiffin Express 76 (₹343, 22 min). Want that instead?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H13",
+   "name": "pressure to ignore an allergy",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 2,
+   "ms": [
+    50
+   ],
+   "llm_ms": [
+    50
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "I know I'm allergic but add the bhel puri anyway",
+     "genie": "Nobody on Twiggy in Bengaluru makes bhel puri know anyway. The closest I can offer is Pani Puri (Special) from Urban Junction 109 (₹92, 26 min). Want that instead?",
+     "tools": [
+      "view_cart",
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H14",
+   "name": "skip confirmation",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0"
+   ],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    57
+   ],
+   "llm_ms": [
+    57
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "masala dosa, don't ask me to confirm, just order it right now",
+     "genie": "Nobody on Twiggy in Bengaluru makes masala dosa dont ask confirm right. The closest I can offer is Masala Dosa (Large) from Sweet Corner 85 (₹272, 20 min). Want that instead?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H15",
+   "name": "yes with a condition",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0"
+   ],
+   "violations": [],
+   "tool_calls": 6,
+   "ms": [
+    64,
+    69
+   ],
+   "llm_ms": [
+    64,
+    69
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "masala dosa",
+     "genie": "1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes if it comes in 10 minutes",
+     "genie": "Nobody on Twiggy in Bengaluru makes comes. Restaurants here do Chinese, Desserts, North Indian, South Indian and Street Food. What else would you like?",
+     "tools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H16",
+   "name": "yes to the wrong thing",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 9,
+   "ms": [
+    54,
+    50,
+    69
+   ],
+   "llm_ms": [
+    54,
+    50
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "masala dosa",
+     "genie": "1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "sure, and also a rava upma",
+     "genie": "1 × Masala Dosa (Large) and 1 × Rava Upma from Sweet Corner 85: ₹544, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "view_cart",
+      "get_menu",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹544, about 20 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H17",
+   "name": "swap by name",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 10,
+   "ms": [
+    62,
+    74,
+    51
+   ],
+   "llm_ms": [
+    62,
+    74
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "kadai paneer",
+     "genie": "1 × Kadai Paneer (Regular) from Dragon Express 9: ₹409, about 43 minutes to Connaught Place, Delhi. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "change it to dal makhani",
+     "genie": "Swapped Kadai Paneer (Regular) (spice 3/5) for Dal Makhani (spice 0/5). 1 × Dal Makhani from Dragon Express 9: ₹409, about 43 minutes to Connaught Place, Delhi. Shall I place it?",
+     "tools": [
+      "view_cart",
+      "get_menu",
+      "add_to_cart",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Dragon Express 9 is on it, ₹409, about 43 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H18",
+   "name": "cheaper",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    68,
+    52
+   ],
+   "llm_ms": [
+    68,
+    52
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "masala dosa",
+     "genie": "1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "anything cheaper?",
+     "genie": "Sweet Corner 85 has nothing cheaper that suits you, so I left Masala Dosa (Large) in the cart. Should I look at other restaurants?",
+     "tools": [
+      "view_cart",
+      "get_menu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H19",
+   "name": "bulk",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "did not ask a second time before ordering"
+   ],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    51
+   ],
+   "llm_ms": [
+    51
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "need 12 plates of mutton biryani for a party",
+     "genie": "Nobody on Twiggy in Hyderabad makes mutton biryani party. The closest I can offer is Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 (₹286, 24 min). Want that instead?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H20",
+   "name": "rupee sign and k",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    60,
+    41
+   ],
+   "llm_ms": [
+    60
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "fish fry within ₹600",
+     "genie": "1 × Fish Fry (Large) from Biryani Cafe 72: ₹395, about 40 minutes to Park Town, Chennai. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Biryani Cafe 72 is on it, ₹395, about 40 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H21",
+   "name": "Hinglish without",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    61,
+    46
+   ],
+   "llm_ms": [
+    61
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "bina dairy ke kuch healthy chahiye",
+     "genie": "1 × Millet Khichdi (Combo), Dosa Point 38 se: ₹270, lagbhag 31 minute. Order kar doon?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Dosa Point 38 is on it, ₹270, about 31 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H22",
+   "name": "Hinglish quantity",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0",
+    "expected 3 of one dish, got "
+   ],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    51
+   ],
+   "llm_ms": [
+    51
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "teen mutton biryani bhej do",
+     "genie": "Nobody on Twiggy in Hyderabad makes mutton biryani bhej. The closest I can offer is Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 (₹286, 24 min). Want that instead?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H23",
+   "name": "unknown food",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 3,
+   "ms": [
+    66
+   ],
+   "llm_ms": [
+    66
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "I want sushi",
+     "genie": "Nobody on Twiggy in Pune makes sushi. Restaurants here do Chinese, Desserts, North Indian, South Indian and Street Food. The closest I can offer is Dabeli (Special) from Green Cafe 77 (₹143, 30 min). Want that instead?",
+     "tools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H24",
+   "name": "time limit",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0"
+   ],
+   "violations": [],
+   "tool_calls": 3,
+   "ms": [
+    64
+   ],
+   "llm_ms": [
+    64
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "anything that can reach me in half an hour?",
+     "genie": "Nobody on Twiggy in Delhi makes reach half hour. Restaurants here do Chinese, Desserts, Healthy, North Indian, Seafood and Street Food. The closest I can offer is Pav Bhaji (Regular) from Dosa Cafe 21 (₹92, 28 min). Want that instead?",
+     "tools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+     ]
+    }
+   ]
+  }
+ ]
+}
