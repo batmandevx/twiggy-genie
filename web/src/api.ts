@@ -1,0 +1,34 @@
+import type { CartView } from '../../src/server/domain/cart.ts';
+import type { OrderView } from '../../src/server/domain/orders.ts';
+import type { ChatMessage, GenieEvent, PreviewView } from '../../src/server/agent/types.ts';
+import type { User } from '../../src/server/domain/users.ts';
+
+export type { CartView, ChatMessage, GenieEvent, OrderView, PreviewView, User };
+export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+
+export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => { throw new Error('Cannot reach Twiggy. Check your connection and try again.'); });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error?.message ?? `Request failed (${res.status})`);
+  return data;
+}
+
+/** Sends one chat message and hands over events as the server streams them. */
+export async function chat(message: string, on: (e: GenieEvent) => void): Promise<void> {
+  const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
+  if (!res.ok || !res.body) throw new Error((await res.json().catch(() => null))?.error?.message ?? 'Genie did not answer. Try again.');
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buffer += value;
+    const blocks = buffer.split('\n\n');
+    buffer = blocks.pop()!;
+    for (const b of blocks) if (b.startsWith('data: ')) on(JSON.parse(b.slice(6)));
+  }
+}

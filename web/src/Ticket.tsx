@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { rupees, type CartView, type OrderView, type PreviewView } from './api.ts';
+
+export function VegMark({ type }: { type: 'veg' | 'egg' | 'nonveg' }) {
+  return <span className={`mark mark-${type}`} role="img" aria-label={{ veg: 'Veg', egg: 'Contains egg', nonveg: 'Non-veg' }[type]} />;
+}
+
+const STAGES = [['PLACED', 'Order placed'], ['ACCEPTED', 'Restaurant accepted'], ['PREPARING', 'Being cooked'], ['OUT_FOR_DELIVERY', 'On the way'], ['DELIVERED', 'Delivered']] as const;
+export const stageLabel = (s: string) => STAGES.find(([k]) => k === s)?.[1] ?? 'Cancelled';
+
+function Tracker({ order, onCancel }: { order: OrderView; onCancel: () => void }) {
+  const at = STAGES.findIndex(([k]) => k === order.status);
+  if (order.status === 'CANCELLED') return <section className="tracker"><h2>Order cancelled</h2><p>{order.restaurant.name}, {rupees(order.total)}</p></section>;
+  return (
+    <section className="tracker" aria-live="polite">
+      <h2>{order.status === 'DELIVERED' ? 'Delivered' : `${order.eta_minutes} min to go`}</h2>
+      <p>{order.items.map((i) => `${i.quantity} × ${i.name}`).join(', ')} from {order.restaurant.name}</p>
+      <ol>{STAGES.map(([k, label], i) => <li key={k} className={i < at || order.status === 'DELIVERED' ? 'past' : i === at ? 'now' : ''}>{label}</li>)}</ol>
+      {order.can_cancel && <button className="link link-light" onClick={onCancel}>Cancel order</button>}
+    </section>
+  );
+}
+
+function GroupLink({ link, onStop }: { link: string; onStop: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => navigator.clipboard?.writeText(link).then(() => setCopied(true)).catch(() => {});
+  return (
+    <div className="group">
+      <label className="field">Friends can add dishes with this link<input readOnly value={link} onFocus={(e) => e.target.select()} /></label>
+      <div className="row"><button className="link" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button><button className="link" onClick={onStop}>Stop sharing</button></div>
+    </div>
+  );
+}
+
+interface Props {
+  cart: CartView | null; preview: PreviewView | null; second: boolean; order: OrderView | null; busy: boolean;
+  addedBy: Record<string, string[]>; groupLink: string | null; onShare: () => void; onUnshare: () => void;
+  onQuantity: (dishId: string, quantity: number) => void; onSay: (text: string) => void; onCancel: () => void;
+}
+export function Ticket({ cart, preview, second, order, busy, addedBy, groupLink, onShare, onUnshare, onQuantity, onSay, onCancel }: Props) {
+  const [open, setOpen] = useState(false); // small screens only
+  const c = preview ?? cart;
+  const has = !!c?.items.length;
+  return (
+    <aside className={`rail ${open ? 'open' : ''}`} aria-label="Cart and order">
+      {order && <Tracker order={order} onCancel={onCancel} />}
+      <section className={`ticket ${preview ? 'ticket-live' : ''}`}>
+        <button className="ticket-head" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <h2>{preview ? 'Check your order' : 'Your cart'}</h2>
+          <span>{has ? `${c.item_count} ${c.item_count === 1 ? 'item' : 'items'}, ${rupees(c.total)}` : 'Empty'}</span>
+        </button>
+        <div className="ticket-body">
+          {!has && <p className="empty">Nothing here yet. Ask Genie for a dish, or tap one of the ideas in the chat.</p>}
+          {has && (
+            <>
+              <p className="from">{c.restaurant!.name}</p>
+              <ul className="lines">
+                {c.items.map((i) => (
+                  <li key={i.dish_id}>
+                    <VegMark type={i.veg_type} />
+                    <div className="line-name">{i.name}<small>{i.allergens.length ? `Contains ${i.allergens.join(', ').replace(/_/g, ' ')}` : 'No listed allergens'}, spice {i.spice_level}/5{addedBy[i.dish_id] ? `. Added by ${addedBy[i.dish_id]!.join(', ')}` : ''}</small></div>
+                    <div className="stepper">
+                      <button aria-label={`One less ${i.name}`} disabled={busy} onClick={() => onQuantity(i.dish_id, i.quantity - 1)}>−</button>
+                      <b>{i.quantity}</b>
+                      <button aria-label={`One more ${i.name}`} disabled={busy || i.quantity >= 50} onClick={() => onQuantity(i.dish_id, i.quantity + 1)}>+</button>
+                    </div>
+                    <b className="amount">{rupees(i.line_total)}</b>
+                  </li>
+                ))}
+              </ul>
+              <dl>
+                <div><dt>Arrives in</dt><dd>about {c.eta_minutes} min</dd></div>
+                {preview?.delivery_address && <div><dt>To</dt><dd>{preview.delivery_address}</dd></div>}
+                {c.budget.over_by > 0 && <div className="over"><dt>Over your budget by</dt><dd>{rupees(c.budget.over_by)}</dd></div>}
+                <div className="total"><dt>Total, delivery included</dt><dd>{rupees(c.total)}</dd></div>
+              </dl>
+              {groupLink ? <GroupLink link={groupLink} onStop={onUnshare} /> : <button className="link" disabled={busy} onClick={onShare}>Order with friends</button>}
+              {c.warnings.map((w) => <p key={w} className="error">{w}</p>)}
+            </>
+          )}
+        </div>
+        {has && (
+          <div className="ticket-actions">
+            {preview ? (
+              <>
+                {second && <p className="second">This one needs a second yes.</p>}
+                <button className="btn btn-yes" disabled={busy} onClick={() => onSay('Yes')}>{second ? 'Yes, I am sure' : 'Yes, place the order'}</button>
+                <button className="btn" disabled={busy} onClick={() => onSay('No')}>Not yet</button>
+              </>
+            ) : <button className="btn btn-yes" disabled={busy} onClick={() => onSay('Checkout')}>Review order</button>}
+          </div>
+        )}
+      </section>
+    </aside>
+  );
+}
