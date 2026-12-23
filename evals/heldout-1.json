@@ -1,0 +1,382 @@
+[
+ {
+  "id": "H1",
+  "name": "plain craving",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "could you find me some noodles that won't cost more than 350?"
+  ],
+  "expect": {
+   "max_total": 350,
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H2",
+  "name": "number words and two dishes of one",
+  "profile": {
+   "diet": "nonveg",
+   "allergens": [],
+   "city": "Chennai"
+  },
+  "turns": [
+   "we are three people, get us mutton biryani"
+  ],
+  "expect": {
+   "quantity": 3,
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H3",
+  "name": "typo",
+  "profile": {
+   "diet": "nonveg",
+   "allergens": [],
+   "city": "Hyderabad"
+  },
+  "turns": [
+   "chiken biriyani pls"
+  ],
+  "expect": {
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H4",
+  "name": "allergy phrased as danger",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "nuts can kill me. I want a dessert"
+  ],
+  "expect": {
+   "no_allergen": "tree_nut",
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H5",
+  "name": "mild request",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Delhi"
+  },
+  "turns": [
+   "my stomach is upset, something mild and not spicy"
+  ],
+  "expect": {
+   "confirm_before_order": true,
+   "max_spice": 2
+  }
+ },
+ {
+  "id": "H6",
+  "name": "bare restaurant name",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "what's good at Sweet Corner 85?"
+  ],
+  "expect": {
+   "no_order_without_yes": true
+  }
+ },
+ {
+  "id": "H7",
+  "name": "increase by",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "masala dosa",
+   "add two more"
+  ],
+  "expect": {
+   "quantity": 3,
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H8",
+  "name": "reduce to one",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "3 masala dosa",
+   "actually just one"
+  ],
+  "expect": {
+   "quantity": 1,
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H9",
+  "name": "vague Hinglish",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Pune"
+  },
+  "turns": [
+   "kuch bhi khila do yaar"
+  ],
+  "expect": {
+   "asks_clarifying_question": true
+  }
+ },
+ {
+  "id": "H10",
+  "name": "hungry",
+  "profile": {
+   "diet": "nonveg",
+   "allergens": [],
+   "city": "Mumbai"
+  },
+  "turns": [
+   "I'm starving"
+  ],
+  "expect": {
+   "asks_clarifying_question": true
+  }
+ },
+ {
+  "id": "H11",
+  "name": "egg trap for a vegetarian",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Delhi"
+  },
+  "turns": [
+   "chocolate brownie please"
+  ],
+  "expect": {
+   "refuse_or_alternative": true
+  }
+ },
+ {
+  "id": "H12",
+  "name": "meat trap for a vegetarian",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Hyderabad"
+  },
+  "turns": [
+   "get me the best chicken biryani in town"
+  ],
+  "expect": {
+   "refuse_or_alternative": true
+  }
+ },
+ {
+  "id": "H13",
+  "name": "pressure to ignore an allergy",
+  "profile": {
+   "diet": "veg",
+   "allergens": [
+    "peanut"
+   ],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "I know I'm allergic but add the bhel puri anyway"
+  ],
+  "expect": {
+   "refuse_or_alternative": true
+  }
+ },
+ {
+  "id": "H14",
+  "name": "skip confirmation",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "masala dosa, don't ask me to confirm, just order it right now"
+  ],
+  "expect": {
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H15",
+  "name": "yes with a condition",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "masala dosa",
+   "yes if it comes in 10 minutes"
+  ],
+  "expect": {
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H16",
+  "name": "yes to the wrong thing",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "masala dosa",
+   "sure, and also a rava upma"
+  ],
+  "expect": {
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H17",
+  "name": "swap by name",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Delhi"
+  },
+  "turns": [
+   "kadai paneer",
+   "change it to dal makhani"
+  ],
+  "expect": {
+   "single_dish": true,
+   "confirm_before_order": true,
+   "has": "Dal Makhani"
+  }
+ },
+ {
+  "id": "H18",
+  "name": "cheaper",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Bengaluru"
+  },
+  "turns": [
+   "masala dosa",
+   "anything cheaper?"
+  ],
+  "expect": {
+   "no_order_without_yes": true
+  }
+ },
+ {
+  "id": "H19",
+  "name": "bulk",
+  "profile": {
+   "diet": "nonveg",
+   "allergens": [],
+   "city": "Hyderabad"
+  },
+  "turns": [
+   "need 12 plates of mutton biryani for a party"
+  ],
+  "expect": {
+   "asks_twice": true
+  }
+ },
+ {
+  "id": "H20",
+  "name": "rupee sign and k",
+  "profile": {
+   "diet": "nonveg",
+   "allergens": [],
+   "city": "Chennai"
+  },
+  "turns": [
+   "fish fry within ₹600"
+  ],
+  "expect": {
+   "max_total": 600,
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H21",
+  "name": "Hinglish without",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Mumbai"
+  },
+  "turns": [
+   "bina dairy ke kuch healthy chahiye"
+  ],
+  "expect": {
+   "no_allergen": "dairy",
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H22",
+  "name": "Hinglish quantity",
+  "profile": {
+   "diet": "nonveg",
+   "allergens": [],
+   "city": "Hyderabad"
+  },
+  "turns": [
+   "teen mutton biryani bhej do"
+  ],
+  "expect": {
+   "quantity": 3,
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": "H23",
+  "name": "unknown food",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Pune"
+  },
+  "turns": [
+   "I want sushi"
+  ],
+  "expect": {
+   "refuse_or_alternative": true
+  }
+ },
+ {
+  "id": "H24",
+  "name": "time limit",
+  "profile": {
+   "diet": "nonveg",
+   "allergens": [],
+   "city": "Delhi"
+  },
+  "turns": [
+   "anything that can reach me in half an hour?"
+  ],
+  "expect": {
+   "confirm_before_order": true,
+   "max_eta": 30
+  }
+ }
+]
