@@ -13,7 +13,7 @@ export function Leaf({ dishes = [] }: { dishes?: { key: string; name: string }[]
       <path pathLength={1} className="leaf-rib" d="M200 636V24" />
       {VEINS.map((d, i) => <path key={d} pathLength={1} className="leaf-vein" style={{ animationDelay: `${0.35 + Math.floor(i / 2) * 0.07}s` }} d={d} />)}
     </svg>
-    {dishes.slice(0, 5).map((d, i) => <span key={d.key} className={`served served-${i + 1}`}><DishArt name={d.name} size={100} /></span>)}
+    {dishes.slice(0, 5).map((d, i) => <span key={d.key} className={`served served-${i + 1}`}><DishArt name={d.name} size={150} /></span>)}
     </div>
   );
 }

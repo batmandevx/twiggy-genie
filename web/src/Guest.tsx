@@ -67,6 +67,7 @@ export function Guest({ token }: { token: string }) {
                 </li>
               ))}
             </ul>
+            <p className="fine"><a href="/photos">Photo credits</a></p>
           </section>
         )}
         {view.items.length > 0 && (

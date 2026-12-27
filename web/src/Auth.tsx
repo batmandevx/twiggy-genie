@@ -80,6 +80,7 @@ export function Auth({ onUser }: { onUser: (u: User) => void }) {
           {mode === 'signup' ? 'Already have an account?' : 'New to Twiggy?'}{' '}
           <button type="button" className="link" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setStep(1); setError(''); }}>{mode === 'signup' ? 'Log in' : 'Create an account'}</button>
         </p>
+        <p className="fine"><a href="/photos">Photo credits</a></p>
       </form>
     </main>
   );

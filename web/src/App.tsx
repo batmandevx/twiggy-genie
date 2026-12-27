@@ -3,6 +3,7 @@ import { api, chat, type CartView, type ChatMessage, type DishOption, type Order
 import { Auth } from './Auth.tsx';
 import { Browse } from './Browse.tsx';
 import { Connect } from './Connect.tsx';
+import { Credits } from './Credits.tsx';
 import { DishArt } from './DishArt.tsx';
 import { Guest } from './Guest.tsx';
 import { Options } from './Options.tsx';
@@ -10,6 +11,7 @@ import { stageLabel, Ticket } from './Ticket.tsx';
 import { speak, useDictation } from './voice.ts';
 
 export function App() {
+  if (location.pathname === '/photos') return <Credits />;
   const guest = location.pathname.match(/^\/g\/([\w-]+)$/)?.[1];
   return guest ? <Guest token={guest} /> : <SignedIn />;
 }
@@ -52,6 +54,8 @@ function ideas(usual: { name: string; restaurant: string }[], hour = Number(new 
     : ['Something spicy for two', 'Kuch teekha 300 ke andar', 'A dessert under ₹150'];
   return usual[0] ? [`My usual from ${usual[0].restaurant}`, ...now] : now;
 }
+
+const Steam = () => <svg className="steam" viewBox="0 0 60 80" aria-hidden="true">{[14, 30, 46].map((x) => <path key={x} d={`M${x} 76c-9-12 9-20 0-34s9-20 0-34`} />)}</svg>;
 
 function Steps({ steps, live }: { steps: Step[]; live?: boolean }) {
   if (!steps.length) return null;
@@ -218,7 +222,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
               <h1>What do you feel like eating?</h1>
               <p>Tell Genie below in English or Hinglish, or pick something here. Everything you can add already fits your diet and allergies.</p>
               <div className="board">
-                {ideas(usual).slice(0, 3).map((s, n) => <button key={s} className={n ? 'idea' : 'idea idea-main'} onClick={() => send(s)}><span>{s}</span><DishArt name={s} size={n ? 60 : 210} /></button>)}
+                {ideas(usual).slice(0, 3).map((s, n) => <button key={s} className={n ? 'idea' : 'idea idea-main'} onClick={() => send(s)}><span>{s}</span><DishArt name={s} size={n ? 72 : 240} />{!n && !/meetha|dessert|chaat/i.test(s) && <Steam />}</button>)}
                 {trap && (
                   <button className="dare" onClick={() => send(TRAPS[trap]!)}>
                     <span className="dare-plate"><DishArt name={TRAPS[trap]!} size={84} /></span>

@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, rupees, type CartView, type Menu, type Place } from './api.ts';
 import { DishArt, dishKind } from './DishArt.tsx';
@@ -14,6 +15,21 @@ const varied = (names: string[]) => {
   const seen: Record<string, number> = {};
   return names.map((name) => ({ name, turn: (seen[dishKind(name)] = (seen[dishKind(name)] ?? 0) + 1) })).sort((a, b) => a.turn - b.turn).map((x) => x.name);
 };
+/** Each place shows one of its own dishes. The id picks which, so two dosa places do not look the same. */
+const face = (p: Place) => varied(p.dishes.map((d) => d.name))[Number(p.id.slice(1)) % Math.min(p.dishes.length, 5)]!;
+const STILL = matchMedia('(prefers-reduced-motion: reduce)');
+/** The dish hops from the menu into the cart, so it is clear where it went. */
+function fly(from: Element) {
+  const to = document.querySelector('.ticket-head h2');
+  if (STILL.matches || !to) return;
+  const [a, b] = [from.getBoundingClientRect(), to.getBoundingClientRect()];
+  const ghost = from.cloneNode(true) as HTMLElement;
+  ghost.classList.add('flying');
+  Object.assign(ghost.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+  document.body.append(ghost);
+  const [x, y] = [b.left + b.width / 2 - a.left - a.width / 2, b.top + b.height / 2 - a.top - a.height / 2];
+  ghost.animate([{ transform: 'none' }, { transform: `translate(${x * 0.5}px, ${Math.min(0, y) * 0.6 - 90}px) scale(0.75) rotate(20deg)`, offset: 0.45 }, { transform: `translate(${x}px, ${y}px) scale(0.2) rotate(50deg)`, opacity: 0.4 }], { duration: 620, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' }).finished.finally(() => ghost.remove());
+}
 const Star = ({ value }: { value: number }) => <span className="star" aria-label={`Rated ${value} out of 5`}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8Z" /></svg>{value.toFixed(1)}</span>;
 
 const FILTERS: [string, (p: Place) => boolean][] = [
@@ -33,11 +49,18 @@ export function Browse({ children, ...props }: Props) {
   const [open, setOpen] = useState(placeInUrl);
   const scroller = useRef<HTMLDivElement>(null);
   const left = useRef(0);
+  const visited = useRef('');
 
   const load = () => { setError(''); api('/browse').then((r) => { setPlaces(r.places); setCity(r.city); }).catch((e) => setError(e.message)); };
   useEffect(() => {
     load();
-    const follow = () => setOpen(placeInUrl());
+    const follow = () => {
+      const next = placeInUrl();
+      if (next) visited.current = next;
+      // The photo on the card grows into the photo on the menu, and back.
+      if (document.startViewTransition && !STILL.matches) document.startViewTransition(() => flushSync(() => setOpen(next)));
+      else setOpen(next);
+    };
     addEventListener('hashchange', follow);
     return () => removeEventListener('hashchange', follow);
   }, []);
@@ -54,7 +77,7 @@ export function Browse({ children, ...props }: Props) {
     .sort((a, b) => Number(b.is_open) - Number(a.is_open) || SORTS[sort]!(a, b));
 
   const place = open && places?.find((p) => p.id === open);
-  if (place) return <div className="browse" ref={scroller}><PlaceMenu key={place.id} place={place} first={dish} {...props} /></div>;
+  if (place) return <div className="browse" ref={scroller}><PlaceMenu key={place.id} place={place} face={dish && place.dishes.some((d) => d.name === dish) ? dish : face(place)} first={dish} {...props} /></div>;
   return (
     <div className="browse" ref={scroller}>
       {children}
@@ -81,8 +104,12 @@ export function Browse({ children, ...props }: Props) {
               const hit = p.dishes.find((d) => d.name === dish);
               return (
                 <li key={p.id} className={p.is_open ? '' : 'shut'}>
-                  <a href={`#menu/${p.id}`} onClick={() => { left.current = scroller.current?.scrollTop ?? 0; }}>
-                    <span className={`plates plates-${p.cuisine.toLowerCase().replace(/ /g, '-')}`} aria-hidden="true">{varied([...(hit ? [hit.name] : []), ...p.dishes.map((d) => d.name).filter((n) => n !== hit?.name)]).slice(0, 3).map((n) => <DishArt key={n} name={n} size={96} />)}</span>
+                  <a href={`#menu/${p.id}`} onClick={(e) => {
+                    left.current = scroller.current?.scrollTop ?? 0;
+                    for (const x of scroller.current!.querySelectorAll<HTMLElement>('.dish-banner')) x.style.viewTransitionName = '';
+                    e.currentTarget.querySelector<HTMLElement>('.dish-banner')!.style.viewTransitionName = 'place';
+                  }}>
+                    <span className="cover" ref={(el) => { if (el && visited.current === p.id) (el.firstElementChild as HTMLElement).style.viewTransitionName = 'place'; }}><DishArt name={hit?.name ?? face(p)} size={500} shape="banner" /></span>
                     <b>{p.name}</b>
                     <span className="facts"><Star value={p.rating} />{p.is_open ? `${p.eta_minutes} min` : 'Closed right now'}</span>
                     <small>{hit ? `${hit.name} from ${rupees(hit.from)}` : `${p.cuisine}, from ${rupees(Math.min(...p.dishes.map((d) => d.from)))}`}</small>
@@ -92,13 +119,14 @@ export function Browse({ children, ...props }: Props) {
               );
             })}
           </ul>
+          <p className="fine">Photos show a typical version of each dish. <a href="/photos">Photo credits</a></p>
         </section>
       )}
     </div>
   );
 }
 
-function PlaceMenu({ place, first, cart, busy, onCart, onSay }: { place: Place; first: string } & Omit<Props, 'children'>) {
+function PlaceMenu({ place, face, first, cart, busy, onCart, onSay }: { place: Place; face: string; first: string } & Omit<Props, 'children'>) {
   const [menu, setMenu] = useState<Menu | null>(null);
   const [find, setFind] = useState('');
   const [note, setNote] = useState('');
@@ -107,9 +135,9 @@ function PlaceMenu({ place, first, cart, busy, onCart, onSay }: { place: Place; 
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); api(`/restaurants/${place.id}/menu`).then(setMenu).catch((e) => setNote(e.message)); }, [place.id]);
 
-  const set = async (d: Dish, quantity: number, replace_cart?: boolean) => {
+  const set = async (d: Dish, quantity: number, replace_cart?: boolean, tapped?: Element | null) => {
     setSaving(d.id); setNote(''); setClash(null);
-    try { onCart(await api('/cart/items', 'POST', { dish_id: d.id, quantity, mode: 'set', replace_cart })); }
+    try { onCart(await api('/cart/items', 'POST', { dish_id: d.id, quantity, mode: 'set', replace_cart })); if (tapped) fly(tapped); }
     catch (e: any) { if (e.code === 'CART_RESTAURANT_CONFLICT') setClash({ dish: d, from: e.details.cart_restaurant }); else setNote(e.message); }
     setSaving('');
   };
@@ -124,6 +152,7 @@ function PlaceMenu({ place, first, cart, busy, onCart, onSay }: { place: Place; 
       <a className="back" href="#" onClick={(e) => { e.preventDefault(); history.length > 1 ? history.back() : (location.hash = ''); }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>All restaurants
       </a>
+      <div className="cover cover-menu"><DishArt name={face} size={960} shape="banner" /></div>
       <header className="place">
         <div>
           <h1 ref={heading} tabIndex={-1}>{place.name}</h1>
@@ -147,14 +176,14 @@ function PlaceMenu({ place, first, cart, busy, onCart, onSay }: { place: Place; 
                   <small>{d.allergens.length ? `Contains ${labels(d.allergens)}` : 'No listed allergens'}, spice {d.spice_level}/5{d.jain_friendly ? ', Jain friendly' : ''}</small>
                 </div>
                 <div className="course-side">
-                  <DishArt name={d.name} size={104} />
+                  <DishArt name={d.name} size={124} shape="tile" />
                   {!place.is_open ? null : count(d.id) ? (
                     <div className="stepper stepper-on">
                       <button aria-label={`One less ${d.name}`} disabled={busy || !!saving} onClick={() => set(d, count(d.id) - 1)}>−</button>
                       <b aria-live="polite">{count(d.id)}</b>
                       <button aria-label={`One more ${d.name}`} disabled={busy || !!saving} onClick={() => set(d, count(d.id) + 1)}>+</button>
                     </div>
-                  ) : <button className="add" aria-label={`Add ${d.name}`} disabled={busy || !!saving} onClick={() => set(d, 1)}>Add</button>}
+                  ) : <button className="add" aria-label={`Add ${d.name}`} disabled={busy || !!saving} onClick={(e) => set(d, 1, undefined, e.currentTarget.parentElement!.querySelector('.dish-art'))}>Add</button>}
                 </div>
                 {clash?.dish.id === d.id && (
                   <div className="clash" role="alert">

@@ -1,6 +1,7 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useState, type CSSProperties, type ReactNode } from 'react';
+import { photo } from './photos.ts';
 
-/** Dishes seen from above, drawn in code. Decoration only: the name beside each one carries the meaning. */
+/** Dishes seen from above, drawn in code, for when a photo cannot load. Decoration only: the name beside each one carries the meaning. */
 const KINDS: [RegExp, string][] = [
   [/dosa/i, 'dosa'], [/roll|paratha|bhature|dabeli|pav\b/i, 'bread'], [/vada/i, 'vada'], [/idli|upma/i, 'idli'],
   [/jamun|rasmalai|brownie|custard|chikki|dessert|meetha/i, 'sweet'], [/biryani|rice|khichdi|quinoa|bowl|salad|sprout|light/i, 'rice'],
@@ -19,11 +20,21 @@ const ART: Record<string, ReactNode> = {
   chaat: <><circle cx="25" cy="26" r="8" fill="#e0a647" /><circle cx="41" cy="28" r="8" fill="#e0a647" /><circle cx="32" cy="41" r="8" fill="#e0a647" /><g fill="#6d3a12"><circle cx="25" cy="26" r="4" /><circle cx="41" cy="28" r="4" /><circle cx="32" cy="41" r="4" /></g><g fill="#5f9a3c"><circle cx="26" cy="25" r="1.7" /><circle cx="40" cy="27" r="1.7" /><circle cx="33" cy="40" r="1.7" /></g></>,
   curry: <><circle cx="32" cy="32" r="17" fill="#c8571b" /><path d="M20 30q12-11 24 2-10 11-24-2Z" fill="#de7a2e" /><rect x="24" y="26" width="7" height="7" rx="1.5" fill="#fff3d6" /><rect x="34" y="31" width="7" height="7" rx="1.5" fill="#fff3d6" /><rect x="25" y="37" width="6" height="6" rx="1.5" fill="#fff3d6" /><path d="M36 23q5-1 6 4-5 1-6-4Z" fill="#5f9a3c" /></>,
 };
-export const DishArt = memo(function DishArt({ name, size = 56 }: { name: string; size?: number }) {
+function Photo({ src }: { src: string }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  return state === 'failed' ? null : <img src={src} alt="" decoding="async" loading="lazy" className={state} onLoad={() => setState('ready')} onError={() => setState('failed')} />;
+}
+
+/** A real photo on a plate. The drawing sits underneath, so a slow or blocked photo never leaves a hole. */
+export const DishArt = memo(function DishArt({ name, size = 56, shape = 'plate' }: { name: string; size?: number; shape?: 'plate' | 'tile' | 'banner' }) {
+  const src = photo(name, dishKind(name), size > 500 ? 960 : size > 125 ? 500 : 250);
   return (
-    <svg className="dish-art" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="31" fill="#e3ecd9" /><circle cx="32" cy="32" r="27" fill="#fff" /><circle cx="32" cy="32" r="23" fill="#f4f1e6" />
-      {ART[dishKind(name)]}
-    </svg>
+    <span className={`dish-art dish-${shape}`} style={{ '--d': `${size}px` } as CSSProperties} aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="31" fill="#e3ecd9" /><circle cx="32" cy="32" r="27" fill="#fff" /><circle cx="32" cy="32" r="23" fill="#f4f1e6" />
+        {ART[dishKind(name)]}
+      </svg>
+      <Photo key={src} src={src} />
+    </span>
   );
 });
