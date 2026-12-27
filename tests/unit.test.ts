@@ -69,6 +69,14 @@ describe('parser', () => {
   it.each(['something nice', 'I am hungry', 'order food', 'get me lunch', 'kuch bhi'])('"%s" is too vague', (s) => {
     expect(parse(s).vague || s === 'kuch bhi').toBe(true);
   });
+  it.each([['two hundred bucks is all i have, get me a dosa', 200], ['dhai sau tak kuch bhi', 250], ['three hundred and fifty max', 350], ['i only have 180, idli please', 180], ['ek hazaar ke andar', 1000], ['a dosa, 150 rupees', 150]])('"%s" is a limit, not a quantity', (s, max) => {
+    expect(parse(s)).toMatchObject({ maxTotal: max });
+    expect(parse(s).quantity).toBeUndefined();
+  });
+  it.each([['half a dozen idlis', 6], ['a couple of kathi rolls', 2], ['a dozen idlis', 12]])('"%s" is %i', (s, q) => expect(parse(s).quantity).toBe(q));
+  it('counts "me and two friends" as three', () => expect(parse('me and two friends want kathi rolls').quantity).toBe(3));
+  it('reads "one less" as an edit', () => expect(parse('one less please').edit).toMatchObject({ kind: 'fewer', quantity: 1 }));
+  it('hears "go easy on the chilli" as milder', () => expect(parse('dal makhani, go easy on the chilli')).toMatchObject({ terms: ['dal', 'makhani'], lessSpicy: true, spicy: false }));
   it.each(['dosa', 'pizza', 'something spicy', 'jain food', 'under 200', 'no dairy please'])('"%s" is enough to act on', (s) => expect(parse(s).vague).toBe(false));
   it('separates edits', () => {
     expect(parse('make it two').edit).toMatchObject({ kind: 'set', quantity: 2 });
