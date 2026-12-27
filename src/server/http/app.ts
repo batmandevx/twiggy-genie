@@ -72,7 +72,7 @@ export function createApp(db: Db, genie: Genie, publicUrl: string) {
 
   app.get('/healthz', async (_req, res) => {
     await db.query('SELECT 1');
-    res.json({ ok: true, brain: genie.brainName });
+    res.json({ ok: true, brain: genie.brainName, storage: db.storage });
   });
 
   // Adds /authorize, /token, /register, /revoke and the /.well-known metadata.
