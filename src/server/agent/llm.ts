@@ -10,11 +10,11 @@ export function providersFromEnv(env = process.env): Provider[] {
     { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: env.GEMINI_API_KEY, model: env.GEMINI_MODEL || 'gemini-3.1-flash-lite', priceIn: 0.25, priceOut: 1.5 },
     { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: env.GROQ_API_KEY, model: env.GROQ_MODEL || 'openai/gpt-oss-120b', priceIn: 0.33, priceOut: 0.71 },
     { name: 'openrouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: env.OPENROUTER_API_KEY, model: env.OPENROUTER_MODEL ?? '', priceIn: 0, priceOut: 0 },
-    { name: 'custom', url: env.LLM_BASE_URL ? `${env.LLM_BASE_URL.replace(/\/$/, '')}/chat/completions` : '', key: env.LLM_BASE_URL ? env.LLM_API_KEY || 'none' : '', model: env.LLM_MODEL ?? '', priceIn: 0, priceOut: 0 },
+    { name: 'custom', url: env.LLM_BASE_URL ? `${env.LLM_BASE_URL.replace(/\/$/, '')}/chat/completions` : '', key: env.LLM_BASE_URL ? env.LLM_API_KEY || 'no-key-needed' : '', model: env.LLM_MODEL ?? '', priceIn: 0, priceOut: 0 },
   ];
   return all
-    .filter((p) => p.key && p.model)
-    .map((p, i) => ({ ...p, key: p.key!, priceIn: price(p.priceIn, i === 0 ? env.LLM_PRICE_IN : undefined), priceOut: price(p.priceOut, i === 0 ? env.LLM_PRICE_OUT : undefined) }));
+    .filter((p) => p.key && p.key.trim().length > 8 && p.model) // a placeholder such as "none" means no key
+    .map((p, i) => ({ ...p, key: p.key!.trim(), priceIn: price(p.priceIn, i === 0 ? env.LLM_PRICE_IN : undefined), priceOut: price(p.priceOut, i === 0 ? env.LLM_PRICE_OUT : undefined) }));
 }
 
 interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string }; [extra: string]: unknown }
