@@ -158,6 +158,13 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
   const trap = user.profile.allergens.find((a) => TRAPS[a]);
   const rules = [{ veg: 'Veg', jain: 'Jain', eggetarian: 'Veg + egg', nonveg: 'Non-veg' }[user.profile.diet], ...user.profile.allergens.map((a) => `no ${a.replace('_', ' ')}`)].join(', ');
 
+  // One-tap answers. They send ordinary text, so every rule applies as if it were typed.
+  const last = items.at(-1);
+  const replies = busy || !items.length ? []
+    : preview ? (second ? [] : ['Make it two', 'Anything cheaper?'])
+    : last?.role === 'assistant' && /want (it|that)[^?]*\?$/i.test(last.text) ? ['Haan', 'No, something else']
+    : liveId ? ['Where is my order?'] : [];
+
   return (
     <div className="app">
       <header className="top">
@@ -189,6 +196,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
               </div>
             ))}
         </div>
+        {replies.length > 0 && <div className="replies" aria-label="Quick replies">{replies.map((r) => <button key={r} onClick={() => send(r)}>{r}</button>)}</div>}
         <form className="composer" onSubmit={submit}>
           {mic.error && <p className="error" role="alert">{mic.error}</p>}
           <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={mic.listening ? 'Listening' : 'A masala dosa for two'} aria-label="Message Genie" autoFocus />
