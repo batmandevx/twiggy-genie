@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { api, type User } from './api.ts';
+import { Leaf } from './Leaf.tsx';
 import { draftOf, ProfileFields, toBody } from './ProfileFields.tsx';
 
 export function Auth({ onUser }: { onUser: (u: User) => void }) {
@@ -33,6 +34,7 @@ export function Auth({ onUser }: { onUser: (u: User) => void }) {
   return (
     <main className="auth">
       <section className="auth-pitch">
+        <Leaf />
         <p className="logo">twiggy</p>
         <h1>Say what you feel like eating. Genie finds it and checks it is safe for you.</h1>
         <div className="sample" aria-label="Example conversation">

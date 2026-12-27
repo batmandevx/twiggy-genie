@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Leaf } from './Leaf.tsx';
 import { rupees, type CartView, type OrderView, type PreviewView } from './api.ts';
 
 export function VegMark({ type }: { type: 'veg' | 'egg' | 'nonveg' }) {
@@ -43,8 +44,9 @@ export function Ticket({ cart, preview, second, order, busy, addedBy, groupLink,
   const has = !!c?.items.length;
   return (
     <aside className={`rail ${open ? 'open' : ''}`} aria-label="Cart and order">
+      <Leaf />
       {order && <Tracker order={order} onCancel={onCancel} />}
-      <section className={`ticket ${preview ? 'ticket-live' : ''}`}>
+      <section key={preview ? 'preview' : 'cart'} className={`ticket ${preview ? 'ticket-live' : ''}`}>
         <button className="ticket-head" onClick={() => setOpen(!open)} aria-expanded={open}>
           <h2>{preview ? 'Check your order' : 'Your cart'}</h2>
           <span>{has ? `${c.item_count} ${c.item_count === 1 ? 'item' : 'items'}, ${rupees(c.total)}` : 'Empty'}</span>
@@ -72,7 +74,7 @@ export function Ticket({ cart, preview, second, order, busy, addedBy, groupLink,
                 <div><dt>Arrives in</dt><dd>about {c.eta_minutes} min</dd></div>
                 {preview?.delivery_address && <div><dt>To</dt><dd>{preview.delivery_address}</dd></div>}
                 {c.budget.over_by > 0 && <div className="over"><dt>Over your budget by</dt><dd>{rupees(c.budget.over_by)}</dd></div>}
-                <div className="total"><dt>Total, delivery included</dt><dd>{rupees(c.total)}</dd></div>
+                <div className="total"><dt>Total, delivery included</dt><dd key={c.total} className="tick">{rupees(c.total)}</dd></div>
               </dl>
               {groupLink ? <GroupLink link={groupLink} onStop={onUnshare} /> : <button className="link" disabled={busy} onClick={onShare}>Order with friends</button>}
               {c.warnings.map((w) => <p key={w} className="error">{w}</p>)}
