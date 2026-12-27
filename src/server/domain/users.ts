@@ -80,9 +80,10 @@ export async function signUp(db: Db, input: { name: string; email: string; passw
   });
 }
 
-export async function createEvalUser(db: Db, profile: ProfileInput): Promise<string> {
+/** A user without email or password: test harness users, and visitors who press "Try the demo". */
+export async function createGuestUser(db: Db, profile: ProfileInput, name = 'Test user'): Promise<string> {
   const resolved = resolveProfile(profile);
-  return db.tx((sql) => insertUser(sql, { name: 'Test user', email: null, hash: null, profile: resolved }));
+  return db.tx((sql) => insertUser(sql, { name, email: null, hash: null, profile: resolved }));
 }
 
 export async function logIn(db: Db, email: string, password: string): Promise<string> {
