@@ -1,0 +1,315 @@
+{
+ "summary": {
+  "brain": "rules",
+  "date": "2026-12-27",
+  "dataset_intents": "0/0",
+  "extra_cases": "5/8",
+  "constraint_violations": 0,
+  "avg_tool_calls_per_task": 5.1,
+  "latency_ms_per_turn": {
+   "p50": 54,
+   "p95": 133
+  },
+  "avg_tokens_per_task": 0,
+  "avg_cost_usd_per_task": 0
+ },
+ "rows": [
+  {
+   "id": "Q1",
+   "name": "sirf paisa",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    133,
+    84
+   ],
+   "llm_ms": [
+    133
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "mere paas sirf 200 rupaye hai, dosa milega?",
+     "genie": "1 × Gulab Jamun (Regular), Dosa Junction 7 se: ₹148, lagbhag 25 minute. Order kar doon?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Dosa Junction 7 is on it, ₹148, about 25 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "name": "wallet",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    68,
+    48
+   ],
+   "llm_ms": [
+    68
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "my wallet says 300 tops, surprise me with pav bhaji",
+     "genie": "1 × Pav Bhaji (Regular) from Dosa Cafe 21: ₹92, about 28 minutes to Connaught Place, Delhi. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Dosa Cafe 21 is on it, ₹92, about 28 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "name": "me and two others",
+   "pass": false,
+   "failures": [
+    "expected 3 of one dish, got 2"
+   ],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    73,
+    54
+   ],
+   "llm_ms": [
+    73
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "me and two friends want chicken kathi rolls",
+     "genie": "2 × Chicken Kathi Roll (Large) from Spice Point 50: ₹408, about 22 minutes to Bandra Kurla Complex, Mumbai. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Spice Point 50 is on it, ₹408, about 22 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "name": "dairy story",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0"
+   ],
+   "violations": [],
+   "tool_calls": 3,
+   "ms": [
+    62
+   ],
+   "llm_ms": [
+    62
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "dairy makes my tummy hurt, any curry without it?",
+     "genie": "Nobody on Twiggy in Bengaluru makes curry. Restaurants here do Chinese, Desserts, North Indian, South Indian and Street Food. The closest I can offer is Medu Vada from Sweet Corner 85 (₹341, 23 min). Want that instead?",
+     "tools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "name": "one each",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    54,
+    40
+   ],
+   "llm_ms": [
+    54
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "four of us, one masala dosa each",
+     "genie": "4 × Masala Dosa (Large) from Sweet Corner 85: ₹1,088, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹1,088, about 20 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "name": "quick lunch",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    48,
+    41
+   ],
+   "llm_ms": [
+    48
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "lunch break is 40 mins, what can reach me",
+     "genie": "1 × Medu Vada from Sweet Corner 85: ₹341, about 23 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹341, about 23 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Q7",
+   "name": "typo pile",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    67,
+    42
+   ],
+   "llm_ms": [
+    67
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "buttr chiken plz undr 400",
+     "genie": "1 × Butter Chicken (Special) from Dosa Junction 97: ₹286, about 32 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Dosa Junction 97 is on it, ₹286, about 32 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Q8",
+   "name": "reduce",
+   "pass": false,
+   "failures": [
+    "expected 2 of one dish, got 3,1"
+   ],
+   "violations": [],
+   "tool_calls": 8,
+   "ms": [
+    48,
+    49,
+    38
+   ],
+   "llm_ms": [
+    48,
+    49
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "3 idlis",
+     "genie": "3 × Idli Sambar from Sweet Corner 85: ₹1,227, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "one less please",
+     "genie": "3 × Idli Sambar and 1 × Medu Vada from Sweet Corner 85: ₹1,568, about 23 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹1,568, about 23 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  }
+ ]
+}
