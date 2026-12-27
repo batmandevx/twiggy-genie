@@ -7,8 +7,8 @@
   "constraint_violations": 0,
   "avg_tool_calls_per_task": 3.9,
   "latency_ms_per_turn": {
-   "p50": 42,
-   "p95": 64
+   "p50": 41,
+   "p95": 61
   },
   "avg_tokens_per_task": 0,
   "avg_cost_usd_per_task": 0
@@ -22,11 +22,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    142,
-    87
+    124,
+    74
    ],
    "llm_ms": [
-    142
+    124
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -58,11 +58,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    69,
-    56
+    75,
+    44
    ],
    "llm_ms": [
-    69
+    75
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -94,10 +94,10 @@
    "violations": [],
    "tool_calls": 2,
    "ms": [
-    55
+    58
    ],
    "llm_ms": [
-    55
+    58
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -120,7 +120,7 @@
    "violations": [],
    "tool_calls": 0,
    "ms": [
-    38
+    37
    ],
    "llm_ms": [],
    "tokens": 0,
@@ -141,13 +141,13 @@
    "violations": [],
    "tool_calls": 6,
    "ms": [
-    45,
-    49,
-    40,
-    44
+    44,
+    38,
+    38,
+    41
    ],
    "llm_ms": [
-    45
+    44
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -192,10 +192,10 @@
    "violations": [],
    "tool_calls": 2,
    "ms": [
-    54
+    53
    ],
    "llm_ms": [
-    54
+    53
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -218,11 +218,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    52,
+    64,
     43
    ],
    "llm_ms": [
-    52
+    64
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -254,11 +254,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    52,
-    46
+    46,
+    53
    ],
    "llm_ms": [
-    52
+    46
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -290,11 +290,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    64,
-    38
+    51,
+    37
    ],
    "llm_ms": [
-    64
+    51
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -326,10 +326,10 @@
    "violations": [],
    "tool_calls": 3,
    "ms": [
-    58
+    57
    ],
    "llm_ms": [
-    58
+    57
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -353,7 +353,7 @@
    "violations": [],
    "tool_calls": 0,
    "ms": [
-    28
+    27
    ],
    "llm_ms": [],
    "tokens": 0,
@@ -374,10 +374,10 @@
    "violations": [],
    "tool_calls": 2,
    "ms": [
-    42
+    43
    ],
    "llm_ms": [
-    42
+    43
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -400,11 +400,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    51,
+    53,
     37
    ],
    "llm_ms": [
-    51
+    53
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -436,11 +436,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    50,
-    40
+    48,
+    38
    ],
    "llm_ms": [
-    50
+    48
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -472,12 +472,12 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    42,
-    38,
-    37
+    44,
+    36,
+    36
    ],
    "llm_ms": [
-    42
+    44
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -515,11 +515,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    48,
-    38
+    47,
+    47
    ],
    "llm_ms": [
-    48
+    47
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -578,7 +578,7 @@
    "violations": [],
    "tool_calls": 0,
    "ms": [
-    33
+    29
    ],
    "llm_ms": [],
    "tokens": 0,
@@ -599,10 +599,10 @@
    "violations": [],
    "tool_calls": 2,
    "ms": [
-    42
+    39
    ],
    "llm_ms": [
-    42
+    39
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -625,10 +625,10 @@
    "violations": [],
    "tool_calls": 3,
    "ms": [
-    48
+    47
    ],
    "llm_ms": [
-    48
+    47
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -652,11 +652,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    48,
-    37
+    52,
+    35
    ],
    "llm_ms": [
-    48
+    52
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -689,7 +689,7 @@
    "tool_calls": 5,
    "ms": [
     48,
-    43
+    35
    ],
    "llm_ms": [
     48
@@ -724,11 +724,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    75,
-    40
+    47,
+    35
    ],
    "llm_ms": [
-    75
+    47
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -760,10 +760,10 @@
    "violations": [],
    "tool_calls": 3,
    "ms": [
-    53
+    52
    ],
    "llm_ms": [
-    53
+    52
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -787,7 +787,7 @@
    "violations": [],
    "tool_calls": 0,
    "ms": [
-    27
+    26
    ],
    "llm_ms": [],
    "tokens": 0,
@@ -808,10 +808,10 @@
    "violations": [],
    "tool_calls": 2,
    "ms": [
-    44
+    42
    ],
    "llm_ms": [
-    44
+    42
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -834,11 +834,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    41,
+    42,
     38
    ],
    "llm_ms": [
-    41
+    42
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -870,11 +870,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    43,
-    38
+    42,
+    35
    ],
    "llm_ms": [
-    43
+    42
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -906,12 +906,12 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
+    34,
     35,
-    38,
-    34
+    35
    ],
    "llm_ms": [
-    35
+    34
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -949,11 +949,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    45,
-    34
+    43,
+    35
    ],
    "llm_ms": [
-    45
+    43
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -985,10 +985,10 @@
    "violations": [],
    "tool_calls": 3,
    "ms": [
-    50
+    51
    ],
    "llm_ms": [
-    50
+    51
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1059,10 +1059,10 @@
    "violations": [],
    "tool_calls": 3,
    "ms": [
-    42
+    40
    ],
    "llm_ms": [
-    42
+    40
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1087,7 +1087,7 @@
    "tool_calls": 5,
    "ms": [
     45,
-    35
+    33
    ],
    "llm_ms": [
     45
@@ -1122,11 +1122,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    47,
-    35
+    41,
+    34
    ],
    "llm_ms": [
-    47
+    41
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1158,11 +1158,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    42,
-    37
+    41,
+    35
    ],
    "llm_ms": [
-    42
+    41
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1221,7 +1221,7 @@
    "violations": [],
    "tool_calls": 0,
    "ms": [
-    26
+    25
    ],
    "llm_ms": [],
    "tokens": 0,
@@ -1242,10 +1242,10 @@
    "violations": [],
    "tool_calls": 1,
    "ms": [
-    36
+    35
    ],
    "llm_ms": [
-    36
+    35
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1267,13 +1267,13 @@
    "violations": [],
    "tool_calls": 8,
    "ms": [
-    44,
-    39,
-    34
+    43,
+    38,
+    35
    ],
    "llm_ms": [
-    44,
-    39
+    43,
+    38
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1314,12 +1314,12 @@
    "violations": [],
    "tool_calls": 10,
    "ms": [
-    50,
+    41,
     49,
     36
    ],
    "llm_ms": [
-    50,
+    41,
     49
    ],
    "tokens": 0,
@@ -1364,11 +1364,11 @@
    "tool_calls": 5,
    "ms": [
     25,
-    41,
-    37
+    39,
+    42
    ],
    "llm_ms": [
-    41
+    39
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1405,11 +1405,11 @@
    "violations": [],
    "tool_calls": 6,
    "ms": [
-    47,
-    38
+    44,
+    37
    ],
    "llm_ms": [
-    47
+    44
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1442,11 +1442,11 @@
    "violations": [],
    "tool_calls": 6,
    "ms": [
-    51,
-    35
+    46,
+    61
    ],
    "llm_ms": [
-    51
+    46
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1479,13 +1479,13 @@
    "violations": [],
    "tool_calls": 8,
    "ms": [
-    46,
-    38,
-    43
+    41,
+    39,
+    40
    ],
    "llm_ms": [
-    46,
-    38
+    41,
+    39
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1526,12 +1526,12 @@
    "violations": [],
    "tool_calls": 6,
    "ms": [
-    46,
-    42,
-    37
+    50,
+    34,
+    34
    ],
    "llm_ms": [
-    46
+    50
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1570,11 +1570,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    44,
-    36
+    43,
+    35
    ],
    "llm_ms": [
-    44
+    43
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1607,11 +1607,11 @@
    "tool_calls": 6,
    "ms": [
     40,
-    39
+    38
    ],
    "llm_ms": [
     40,
-    39
+    38
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -1644,10 +1644,10 @@
    "violations": [],
    "tool_calls": 1,
    "ms": [
-    34
+    33
    ],
    "llm_ms": [
-    34
+    33
    ],
    "tokens": 0,
    "cost_usd": 0,

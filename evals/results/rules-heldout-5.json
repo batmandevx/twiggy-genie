@@ -8,7 +8,7 @@
   "avg_tool_calls_per_task": 4.8,
   "latency_ms_per_turn": {
    "p50": 53,
-   "p95": 128
+   "p95": 126
   },
   "avg_tokens_per_task": 0,
   "avg_cost_usd_per_task": 0
@@ -26,10 +26,10 @@
    "violations": [],
    "tool_calls": 2,
    "ms": [
-    128
+    126
    ],
    "llm_ms": [
-    128
+    126
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -52,11 +52,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    85,
-    81
+    103,
+    54
    ],
    "llm_ms": [
-    85
+    103
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -89,7 +89,7 @@
    "tool_calls": 5,
    "ms": [
     67,
-    48
+    47
    ],
    "llm_ms": [
     67
@@ -127,10 +127,10 @@
    "violations": [],
    "tool_calls": 3,
    "ms": [
-    63
+    73
    ],
    "llm_ms": [
-    63
+    73
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -154,11 +154,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    51,
+    53,
     43
    ],
    "llm_ms": [
-    51
+    53
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -190,11 +190,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    51,
-    42
+    49,
+    41
    ],
    "llm_ms": [
-    51
+    49
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -226,11 +226,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    55,
-    54
+    51,
+    55
    ],
    "llm_ms": [
-    55
+    51
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -262,13 +262,13 @@
    "violations": [],
    "tool_calls": 8,
    "ms": [
-    52,
-    45,
-    53
+    54,
+    44,
+    42
    ],
    "llm_ms": [
-    52,
-    45
+    54,
+    44
    ],
    "tokens": 0,
    "cost_usd": 0,

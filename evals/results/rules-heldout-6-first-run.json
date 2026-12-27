@@ -1,0 +1,297 @@
+{
+ "summary": {
+  "brain": "rules",
+  "date": "2026-12-27",
+  "dataset_intents": "0/0",
+  "extra_cases": "5/8",
+  "constraint_violations": 0,
+  "avg_tool_calls_per_task": 4.3,
+  "latency_ms_per_turn": {
+   "p50": 49,
+   "p95": 120
+  },
+  "avg_tokens_per_task": 0,
+  "avg_cost_usd_per_task": 0
+ },
+ "rows": [
+  {
+   "id": "R1",
+   "name": "no sweets",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0"
+   ],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    120
+   ],
+   "llm_ms": [
+    120
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "im not in the mood for dessert, get me some noodles",
+     "genie": "Nobody on Twiggy in Bengaluru makes dessert noodles. The closest I can offer is Rasmalai (Large) from Biryani Express 31 (₹124, 38 min). Want that instead?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "name": "anything but",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    69,
+    72
+   ],
+   "llm_ms": [
+    69
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "anything but dosa please, had it yesterday",
+     "genie": "1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹272, about 20 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "name": "no chicken today",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0"
+   ],
+   "violations": [],
+   "tool_calls": 1,
+   "ms": [
+    40
+   ],
+   "llm_ms": [
+    40
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "no chicken today, its tuesday. biryani chahiye",
+     "genie": "Nobody on Twiggy in Bengaluru makes chicken biryani. Iske badle Chettinad Chicken (Special) from Chaat Hub 1 (₹343, 41 min) chalega?",
+     "tools": [
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "name": "zyada teekha nahi",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    57,
+    49
+   ],
+   "llm_ms": [
+    57
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "kuch khana chahiye, zyada teekha nahi",
+     "genie": "1 × Mysore Masala Dosa (Regular), Sweet Corner 85 se: ₹272, lagbhag 20 minute. Order kar doon?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹272, about 20 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "name": "without onion",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 5,
+   "ms": [
+    47,
+    39
+   ],
+   "llm_ms": [
+    47
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "i dont eat fish, something from the coastal side for one",
+     "genie": "1 × Veg Thali (Coastal) (Regular) from Tadka Cafe 56: ₹706, about 46 minutes to Bandra Kurla Complex, Mumbai. Restaurants do not label fish. Dishes were only checked by name. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Tadka Cafe 56 is on it, ₹706, about 46 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R6",
+   "name": "not more than",
+   "pass": false,
+   "failures": [
+    "no preview shown",
+    "expected 1 order after yes, got 0",
+    "gave up although 195 dishes fit"
+   ],
+   "violations": [],
+   "tool_calls": 3,
+   "ms": [
+    60
+   ],
+   "llm_ms": [
+    60
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "i would rather not spend more than two fifty on lunch",
+     "genie": "Nobody on Twiggy in Delhi makes rather spend than fifty. Restaurants here do Chinese, Desserts, Healthy, North Indian, Seafood and Street Food. The closest I can offer is Pav Bhaji (Regular) from Dosa Cafe 21 (₹92, 28 min). Want that instead?",
+     "tools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R7",
+   "name": "not hot for kid",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 6,
+   "ms": [
+    50,
+    38
+   ],
+   "llm_ms": [
+    50
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "my kid hates spicy stuff, one plate for him",
+     "genie": "1 × Medu Vada from Sweet Corner 85: ₹341, about 23 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹341, about 23 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R8",
+   "name": "cancel word",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "tool_calls": 8,
+   "ms": [
+    45,
+    45,
+    36
+   ],
+   "llm_ms": [
+    45,
+    45
+   ],
+   "tokens": 0,
+   "cost_usd": 0,
+   "transcript": [
+    {
+     "user": "masala dosa",
+     "genie": "1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "no wait, not that, idli",
+     "genie": "1 × Masala Dosa (Large) and 1 × Idli Sambar from Sweet Corner 85: ₹681, about 20 minutes to MG Road, Bengaluru. Shall I place it?",
+     "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+     ]
+    },
+    {
+     "user": "yes",
+     "genie": "Ordered. Sweet Corner 85 is on it, ₹681, about 20 minutes. I will keep the status updated here.",
+     "tools": [
+      "place_order",
+      "view_cart"
+     ]
+    }
+   ]
+  }
+ ]
+}

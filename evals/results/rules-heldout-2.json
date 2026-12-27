@@ -7,8 +7,8 @@
   "constraint_violations": 0,
   "avg_tool_calls_per_task": 5.8,
   "latency_ms_per_turn": {
-   "p50": 51,
-   "p95": 85
+   "p50": 47,
+   "p95": 76
   },
   "avg_tokens_per_task": 0,
   "avg_cost_usd_per_task": 0
@@ -22,11 +22,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    164,
+    150,
     75
    ],
    "llm_ms": [
-    164
+    150
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -58,11 +58,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    66,
-    53
+    76,
+    49
    ],
    "llm_ms": [
-    66
+    76
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -94,11 +94,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    85,
-    51
+    61,
+    45
    ],
    "llm_ms": [
-    85
+    61
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -130,11 +130,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    53,
-    41
+    51,
+    39
    ],
    "llm_ms": [
-    53
+    51
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -166,11 +166,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    54,
-    41
+    53,
+    39
    ],
    "llm_ms": [
-    54
+    53
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -204,12 +204,12 @@
    "violations": [],
    "tool_calls": 6,
    "ms": [
-    55,
-    54
+    51,
+    47
    ],
    "llm_ms": [
-    55,
-    54
+    51,
+    47
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -242,15 +242,15 @@
    "violations": [],
    "tool_calls": 12,
    "ms": [
-    51,
-    51,
-    46,
-    40
+    55,
+    50,
+    42,
+    37
    ],
    "llm_ms": [
-    51,
-    51,
-    46
+    55,
+    50,
+    42
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -301,13 +301,13 @@
    "violations": [],
    "tool_calls": 8,
    "ms": [
-    46,
-    51,
+    45,
+    50,
     38
    ],
    "llm_ms": [
-    46,
-    51
+    45,
+    50
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -375,11 +375,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    47,
-    36
+    42,
+    38
    ],
    "llm_ms": [
-    47
+    42
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -411,11 +411,11 @@
    "violations": [],
    "tool_calls": 6,
    "ms": [
-    60,
+    49,
     37
    ],
    "llm_ms": [
-    60
+    49
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -448,12 +448,12 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    27,
+    26,
     46,
-    39
+    37
    ],
    "llm_ms": [
-    27,
+    26,
     46
    ],
    "tokens": 0,

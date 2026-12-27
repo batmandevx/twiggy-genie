@@ -7,8 +7,8 @@
   "constraint_violations": 0,
   "avg_tool_calls_per_task": 5,
   "latency_ms_per_turn": {
-   "p50": 45,
-   "p95": 65
+   "p50": 43,
+   "p95": 62
   },
   "avg_tokens_per_task": 0,
   "avg_cost_usd_per_task": 0
@@ -22,11 +22,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    159,
-    88
+    158,
+    71
    ],
    "llm_ms": [
-    159
+    158
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -58,11 +58,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    61,
+    62,
     48
    ],
    "llm_ms": [
-    61
+    62
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -94,11 +94,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    65,
-    43
+    62,
+    40
    ],
    "llm_ms": [
-    65
+    62
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -130,11 +130,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    53,
-    40
+    51,
+    38
    ],
    "llm_ms": [
-    53
+    51
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -164,13 +164,13 @@
    "pass": true,
    "failures": [],
    "violations": [],
-   "tool_calls": 5,
+   "tool_calls": 6,
    "ms": [
-    49,
-    45
+    51,
+    39
    ],
    "llm_ms": [
-    49
+    51
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -179,6 +179,7 @@
      "user": "my stomach is upset, something mild and not spicy",
      "genie": "1 × Dabeli (Regular) from Dosa Cafe 21: ₹115, about 28 minutes to Connaught Place, Delhi. Shall I place it?",
      "tools": [
+      "view_cart",
       "search_restaurants",
       "add_to_cart",
       "preview_order"
@@ -202,11 +203,11 @@
    "violations": [],
    "tool_calls": 6,
    "ms": [
-    54,
-    43
+    55,
+    44
    ],
    "llm_ms": [
-    54
+    55
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -240,12 +241,12 @@
    "tool_calls": 8,
    "ms": [
     48,
-    45,
-    50
+    44,
+    39
    ],
    "llm_ms": [
     48,
-    45
+    44
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -286,13 +287,13 @@
    "violations": [],
    "tool_calls": 8,
    "ms": [
-    49,
-    42,
-    39
+    48,
+    39,
+    42
    ],
    "llm_ms": [
-    49,
-    42
+    48,
+    39
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -333,7 +334,7 @@
    "violations": [],
    "tool_calls": 0,
    "ms": [
-    28
+    29
    ],
    "llm_ms": [],
    "tokens": 0,
@@ -354,7 +355,7 @@
    "violations": [],
    "tool_calls": 0,
    "ms": [
-    26
+    24
    ],
    "llm_ms": [],
    "tokens": 0,
@@ -375,10 +376,10 @@
    "violations": [],
    "tool_calls": 2,
    "ms": [
-    42
+    39
    ],
    "llm_ms": [
-    42
+    39
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -401,10 +402,10 @@
    "violations": [],
    "tool_calls": 2,
    "ms": [
-    43
+    40
    ],
    "llm_ms": [
-    43
+    40
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -454,11 +455,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    48,
-    37
+    45,
+    34
    ],
    "llm_ms": [
-    48
+    45
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -491,12 +492,12 @@
    "tool_calls": 7,
    "ms": [
     48,
-    35,
-    45
+    37,
+    37
    ],
    "llm_ms": [
     48,
-    35
+    37
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -536,12 +537,12 @@
    "violations": [],
    "tool_calls": 9,
    "ms": [
-    53,
+    41,
     45,
-    38
+    37
    ],
    "llm_ms": [
-    53,
+    41,
     45
    ],
    "tokens": 0,
@@ -584,13 +585,13 @@
    "violations": [],
    "tool_calls": 10,
    "ms": [
-    43,
-    51,
-    36
+    46,
+    47,
+    39
    ],
    "llm_ms": [
-    43,
-    51
+    46,
+    47
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -633,12 +634,12 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    49,
-    31
+    44,
+    35
    ],
    "llm_ms": [
-    49,
-    31
+    44,
+    35
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -670,12 +671,12 @@
    "violations": [],
    "tool_calls": 6,
    "ms": [
-    45,
-    33,
-    36
+    42,
+    35,
+    34
    ],
    "llm_ms": [
-    45
+    42
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -714,11 +715,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    45,
-    35
+    44,
+    33
    ],
    "llm_ms": [
-    45
+    44
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -750,11 +751,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    43,
-    39
+    47,
+    33
    ],
    "llm_ms": [
-    43
+    47
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -786,11 +787,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    43,
-    37
+    44,
+    32
    ],
    "llm_ms": [
-    43
+    44
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -822,10 +823,10 @@
    "violations": [],
    "tool_calls": 3,
    "ms": [
-    54
+    52
    ],
    "llm_ms": [
-    54
+    52
    ],
    "tokens": 0,
    "cost_usd": 0,
@@ -849,11 +850,11 @@
    "violations": [],
    "tool_calls": 5,
    "ms": [
-    46,
+    44,
     34
    ],
    "llm_ms": [
-    46
+    44
    ],
    "tokens": 0,
    "cost_usd": 0,
