@@ -272,7 +272,7 @@ class Planner {
     const item = matching[0]!;
 
     if (e.kind === 'swap') return this.swap(item, e.want!, cart);
-    const quantity = { set: e.quantity!, more: item.quantity + (e.quantity ?? 1), double: item.quantity * 2, remove: 0 }[e.kind];
+    const quantity = { set: e.quantity!, more: item.quantity + (e.quantity ?? 1), fewer: Math.max(0, item.quantity - (e.quantity ?? 1)), double: item.quantity * 2, remove: 0 }[e.kind];
     const r = await this.t.call('add_to_cart', { dish_id: item.dish_id, quantity, mode: 'set' });
     if (!r.ok) return this.say(r.error.message);
     if (!r.data.items.length) return this.say(`Removed ${item.name}. Your cart is empty now. What would you like instead?`, `${item.name} hata diya. Ab kya chahiye?`);

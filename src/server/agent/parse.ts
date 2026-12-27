@@ -58,8 +58,19 @@ const STOP = new Set(
    'spicy hot fiery mild milder light lighter heavy veg vegetarian nonveg non jain eggetarian vegan friendly free only pure allergic allergy diet add added also another extra make making made put remove delete drop swap replace change switch ' +
    'cart basket checkout track status where cancel usual same again last previous one two three four five six seven eight nine ten dozen people person persons plate plates portion portions serving servings office team family friends friend ' +
    'just about around maybe let lets see show what whats which who how much many hungry starving surprise pick choose decide restaurant restaurants place places near nearby open menu ' +
-   'kuch mujhe chahiye chaiye khana bhook bhukh lagi hai karo kar do de hatao aur nahi haan bhai yaar mangao mangwa wala wali mein ke ki ka andar se kam kya bina accha acha sa ek teen char paanch mat ho ji liye kaam dikhao bhi khila khilao bhej bhejo lao dijiye wale abhi jaldi find looking look search bring send know anyway actually instead town city party guests right confirm confirmation ask asking lose rid keep forget scrap never mind').split(' '),
+   'kuch mujhe chahiye chaiye khana bhook bhukh lagi hai karo kar do de hatao aur nahi haan bhai yaar mangao mangwa wala wali mein ke ki ka andar se kam kya bina accha acha sa ek teen char paanch mat ho ji liye kaam dikhao bhi khila khilao bhej bhejo lao dijiye wale abhi jaldi find looking look search bring send know anyway actually instead town city party guests right confirm confirmation ask asking lose rid keep forget scrap never mind bucks buck tak chalega chalegi milega milegi jayega jaisa').split(' '),
 );
+
+const HUNDREDS: Record<string, number> = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, saat: 7, aath: 8, nau: 9, dedh: 1.5, dhai: 2.5 };
+const TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, pachas: 50 };
+const AMOUNT = new RegExp(`\\b(?:(${Object.keys(HUNDREDS).join('|')}|\\d{1,2}(?:\\.5)?) )(hundred|sau|thousand|hazaa?r)(?: (?:and )?(${Object.keys(TENS).join('|')}))?\\b`, 'g');
+/** "two hundred and fifty", "dhai sau", "2 thousand" become digits, so a limit in words is never read as a quantity. */
+export const digits = (s: string) =>
+  s.replace(AMOUNT, (_m, n: string, unit: string, tens?: string) => String((HUNDREDS[n] ?? Number(n)) * (unit === 'hundred' || unit === 'sau' ? 100 : 1000) + (tens ? TENS[tens]! : 0)))
+    .replace(/\bhalf a dozen\b/g, '6').replace(/\b(?:a )?couple(?: of)?\b/g, '2');
+
+/** "me and two friends" is three plates. */
+const withMe = (s: string) => s.replace(new RegExp(`\\b(?:me|myself) and (?:my )?(${NUM})\\b`, 'g'), (_m, n: string) => `for ${toNumber(n) + 1}`);
 
 export interface Parsed {
   text: string;
@@ -86,7 +97,7 @@ export interface Parsed {
   /** Only states a limit ("keep it below 250"), so it is about what is already in the cart. */
   limitOnly: boolean;
   command?: 'greet' | 'cart' | 'track' | 'cancel_order' | 'clear' | 'usual' | 'checkout';
-  edit?: { kind: 'set' | 'more' | 'double' | 'remove' | 'swap'; quantity?: number; target: string[]; want?: string };
+  edit?: { kind: 'set' | 'more' | 'fewer' | 'double' | 'remove' | 'swap'; quantity?: number; target: string[]; want?: string };
   /** Asks for food but gives nothing to choose by. */
   vague: boolean;
 }
@@ -96,6 +107,7 @@ const foodTerms = (s: string) => queryTerms(s).terms.filter((t) => FOOD.has(t));
 export function parse(text: string): Parsed {
   let s = text.toLowerCase().replace(/[’']/g, '').replace(/₹\s*/g, 'rs ').replace(/\brs\.\s*/g, 'rs ').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/\s+/g, ' ').trim();
   s = s.replace(/\bhalf an hour\b|\baadhe ghante\b/g, '30 minutes').replace(/\b(?:an|one|1) hour\b/g, '60 minutes');
+  s = withMe(digits(s)).replace(/\b(?:go |be )?(?:easy|light) on the (?:chill?i(?:es)?|spices?|masala|heat|mirchi?)\b|\bnot (?:too )?much (?:chill?i|spice|mirchi?)\b/g, 'less spicy');
   for (const [re, w] of HINDI_FOOD) s = s.replace(re, w);
   const hinglish = HINGLISH.test(text);
 
@@ -119,7 +131,9 @@ export function parse(text: string): Parsed {
 
   const cap =
     rest.match(/\b(?:under|below|within|less than|max(?:imum)?(?: of)?|up ?to|(?:not?|wont|dont|doesnt|shouldnt)(?: \w+){0,2} more than|budget(?: is| of|:)?|at most)\s*(?:rs|inr|rupees)?\s*(\d{2,6})\b/) ??
-    rest.match(/\b(?:rs )?(\d{2,6})\s*(?:rs|rupees|rupaye)?\s*(?:se kam|ke andar|ke niche|tak|max)\b/);
+    rest.match(/\b(?:rs )?(\d{2,6})\s*(?:rs|rupees|rupaye)?\s*(?:se kam|ke andar|ke niche|tak|max)\b/) ??
+    // Any other sum of money is read as a limit, unless the user asked to go above it. Tighter is the safe mistake.
+    (/\b(over|above|more than|at least|minimum|zyada)\b/.test(rest) ? null : rest.match(/\b(\d{2,6})\s*(?:bucks?|rs|rupees?|rupaye|rupay)\b|\brs (\d{2,6})\b|\b(?:only|just) (?:have|got) (\d{2,6})\b|\bhave (?:only|just) (?:got )?(\d{2,6})\b/));
   const perItem = !!cap && /\b(each|per (?:plate|person|dish|head|item))\b/.test(rest);
   if (cap) rest = rest.replace(cap[0], ' ');
 
@@ -128,7 +142,7 @@ export function parse(text: string): Parsed {
 
   const p: Parsed = {
     text, hinglish, terms: [], unknown: [], restaurant, avoid: normaliseAllergens(avoid), diet, perItem,
-    maxTotal: cap ? Number(cap[1]) : undefined,
+    maxTotal: cap ? Number(cap.slice(1).find(Boolean)) : undefined,
     dropLimit: /\b(ignore|forget|drop|no|remove|exceed|go over|over|above)\b.{0,12}\b(budget|limit)\b/.test(rest) && !cap,
     maxEta: eta ? Number(eta[1]) : undefined,
     lessSpicy: LESS.test(rest) && !/\blighter\b/.test(rest),
@@ -149,12 +163,14 @@ export function parse(text: string): Parsed {
     rest.match(new RegExp(`\\b(?:make|change|update)\\s+(?:it|that|this|them|the [a-z ]+?)\\s+(?:to\\s+|into\\s+)?(?:for\\s+)?(${NUM})\\b`)) ??
     rest.match(new RegExp(`^(?:just |only |ok |actually )*(${NUM}|do)(?: plates?)?(?: of (?:them|those|that|it|these))?(?: kar do| please| kardo| karo)?$`));
   const more = rest.match(new RegExp(`\\b(?:(${NUM}) more|another (${NUM})?|ek aur|once more)\\b`));
+  const fewer = rest.match(new RegExp(`\\b(${NUM}) (?:less|fewer)\\b(?! than| spicy)|\\bek kam\\b`));
   const swap = rest.match(/\b(?:swap|replace|switch|change|badal\w*)\s+(?:the\s+|my\s+)?(.+?)\s+(?:for|with|to|se)\s+(.+)$/);
   if (/\b(clear|empty|reset)\b.{0,10}\b(cart|everything|basket|all)\b|\bstart over\b/.test(rest)) p.command = 'clear';
   else if (set) p.edit = { kind: 'set', quantity: set[1] === 'do' ? 2 : toNumber(set[1]!), target: p.terms };
   else if (swap) p.edit = { kind: 'swap', target: foodTerms(swap[1]!), want: swap[2]! };
   else if (/\b(remove|delete|take out|lose|get rid of|hatao|hata do|nikal\w*|drop)\b/.test(rest)) p.edit = { kind: 'remove', target: p.terms };
   else if (/\bdouble (it|that)\b/.test(rest)) p.edit = { kind: 'double', target: [] };
+  else if (fewer) p.edit = { kind: 'fewer', quantity: toNumber(fewer[1] ?? '1'), target: p.terms };
   else if (more) p.edit = { kind: 'more', quantity: toNumber(more[1] ?? more[2] ?? '1'), target: p.terms };
   else if (!p.terms.length && /\b(less spicy|milder|kam spicy|kam teekha|cheaper|faster|something else|kuch aur)\b/.test(rest)) p.edit = { kind: 'swap', target: [], want: rest };
 

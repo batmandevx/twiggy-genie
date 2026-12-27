@@ -15,9 +15,12 @@ export type GenieEvent =
   | { type: 'replace_text'; text: string }
   | { type: 'cart'; cart: CartView }
   | { type: 'preview'; preview: PreviewView | null; second?: boolean }
+  | { type: 'options'; options: DishOption[] }
   | { type: 'order'; order: OrderView }
   | { type: 'error'; message: string }
   | { type: 'done'; stats: TurnStats };
+/** Another dish from this turn's search. It already passed the user's rules, and tapping it runs them again. */
+export interface DishOption { id: string; name: string; restaurant: string; price: number; eta_minutes: number; rating: number; spice_level: number; veg_type: 'veg' | 'egg' | 'nonveg' }
 export type Emit = (e: GenieEvent) => void;
 
 export interface TurnStats { brain: string; tool_calls: number; ms: number; tokens_in: number; tokens_out: number; cost_usd: number }

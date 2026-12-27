@@ -4,7 +4,7 @@ import { issueToken, type User } from '../domain/users.ts';
 import { connectMcp } from './mcpClient.ts';
 import { isNo, isYes, parse } from './parse.ts';
 import { answerQuestion, rulesBrain } from './rules.ts';
-import { freshState, type Brain, type ChatState, type Emit, type ToolResult, type TraceStep, type Turn, type Usage } from './types.ts';
+import { freshState, type Brain, type ChatState, type DishOption, type Emit, type ToolResult, type TraceStep, type Turn, type Usage } from './types.ts';
 
 const HOUR = 3_600_000;
 const rs = (n: number) => `₹${n.toLocaleString('en-IN')}`;
@@ -60,6 +60,8 @@ export class Genie {
     let reply = '';
     let orderId: string | undefined;
     let sawConflict = false;
+    let options: DishOption[] = [];
+    let inCart: string[] = [];
     let calls = 0;
 
     // Limits the user states are remembered here and attached to tool calls below, whatever the planner does.
@@ -99,6 +101,7 @@ export class Genie {
 
         const r = await run(name, args);
         if (name === 'add_to_cart' && r.ok) {
+          inCart = r.data.items.map((i: any) => i.dish_id);
           turn.changedCart = true;
           turn.previewed = false;
           state.pending = null; // whatever was previewed is no longer what is in the cart
@@ -114,6 +117,7 @@ export class Genie {
           return { ok: true, data: preview }; // the planner never holds the id
         }
         if (name === 'search_restaurants' && r.ok) {
+          if (r.data.restaurants.length) options = r.data.restaurants.flatMap((x: any) => x.matching_dishes.map((d: any) => ({ id: d.id, name: d.name, restaurant: x.name, price: d.price, eta_minutes: d.eta_minutes, rating: d.rating, spice_level: d.spice_level, veg_type: d.veg_type })));
           state.seen = r.data.restaurants.flatMap((x: any) => x.matching_dishes.map((d: any) => ({ id: d.id, name: d.name, restaurant: x.name, price: d.price }))).slice(0, 12);
         }
         if ((name === 'track_order' || name === 'cancel_order') && r.ok) {
@@ -189,6 +193,8 @@ export class Genie {
       await mcp.close().catch(() => {});
     }
 
+    const others = pickOptions(options.filter((o) => !inCart.includes(o.id) && !reply.includes(`${o.name} from ${o.restaurant}`)));
+    if (others.length && !orderId) emit({ type: 'options', options: others });
     if (pending && !state.pending) emit({ type: 'preview', preview: null }); // take the old card's buttons away
     state.replaceAllowed = sawConflict;
     state.messages.push({ role: 'user', text }, { role: 'assistant', text: reply.trim(), trace, ...(orderId ? { order_id: orderId } : {}) });
@@ -253,3 +259,12 @@ function summarise(name: string, r: ToolResult): string {
   }
 }
 
+/** Up to three different dishes, from different restaurants where possible. */
+export function pickOptions(all: DishOption[], n = 3): DishOption[] {
+  const base = (o: DishOption) => o.name.replace(/ \(.*\)$/, '');
+  const picked: DishOption[] = [];
+  for (const fresh of [(o: DishOption) => picked.every((p) => base(p) !== base(o) && p.restaurant !== o.restaurant), (o: DishOption) => picked.every((p) => base(p) !== base(o))]) {
+    for (const o of all) if (picked.length < n && fresh(o)) picked.push(o);
+  }
+  return picked;
+}
