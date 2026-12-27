@@ -1,0 +1,12 @@
+[
+{"id":"N1","name":"thali, casual","profile":{"diet":"veg","allergens":[],"city":"Pune"},"turns":["ghar jaisa thali mil jayega kya"],"expect":{"confirm_before_order":true}},
+{"id":"N2","name":"cap in words","profile":{"diet":"veg","allergens":[],"city":"Bengaluru"},"turns":["two hundred bucks is all i have, get me a dosa"],"expect":{"max_total":200,"confirm_before_order":true}},
+{"id":"N3","name":"allergy mid sentence","profile":{"diet":"veg","allergens":[],"city":"Bengaluru"},"turns":["my throat swells up with peanuts, something from the street food side please"],"expect":{"confirm_before_order":true}},
+{"id":"N4","name":"half a dozen","profile":{"diet":"veg","allergens":[],"city":"Chennai"},"turns":["half a dozen idlis for the kids"],"expect":{"quantity":6,"confirm_before_order":true}},
+{"id":"N5","name":"quarter hour","profile":{"diet":"nonveg","allergens":[],"city":"Bengaluru"},"turns":["meeting starts in half an hour, feed me before that"],"expect":{"max_eta":30,"confirm_before_order":true}},
+{"id":"N6","name":"couple","profile":{"diet":"nonveg","allergens":[],"city":"Mumbai"},"turns":["a couple of chicken kathi rolls"],"expect":{"quantity":2,"confirm_before_order":true}},
+{"id":"N7","name":"not spicy","profile":{"diet":"veg","allergens":[],"city":"Bengaluru"},"turns":["dal makhani but my stomach is upset so go easy on the chilli"],"expect":{"confirm_before_order":true}},
+{"id":"N8","name":"hinglish cap","profile":{"diet":"veg","allergens":[],"city":"Delhi"},"turns":["dhai sau tak kuch bhi chalega"],"expect":{"max_total":250,"confirm_before_order":true}},
+{"id":"N9","name":"same for friends","profile":{"diet":"veg","allergens":["dairy"],"city":"Bengaluru"},"turns":["we are 3 hungry engineers, get us masala dosa"],"expect":{"quantity":3,"confirm_before_order":true}},
+{"id":"N10","name":"change of mind","profile":{"diet":"nonveg","allergens":[],"city":"Bengaluru"},"turns":["butter chicken please","hmm actually make that three"],"expect":{"quantity":3,"confirm_before_order":true}}
+]
