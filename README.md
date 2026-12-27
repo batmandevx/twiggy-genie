@@ -121,12 +121,11 @@ The first full run scored 37/40 and 8/10, with one violation.
 
 ## Deploy
 
-[Deploy to Render](https://render.com/deploy?repo=https://github.com/batmandevx/twiggy-genie). The blueprint creates the web service and a free Postgres, and asks for one value, `GEMINI_API_KEY`. Enter `none` to run on the rules planner. The schema and data load on first start. Then run `npm run smoke -- https://your-app`.
+**Vercel (how the live app runs).** Import this repo, then under Storage create a Neon Postgres and connect it to the project, which sets `DATABASE_URL`. Redeploy. The tables and data load on the first request. Add `GEMINI_API_KEY` under Settings > Environment Variables to turn on the LLM planner. `scripts/vercel-build.mjs` packages the web app as static files and the server as one function.
 
-Two limits of the free plans, and what the app does about them:
+**Render.** [`render.yaml`](render.yaml) creates the web service and a database. Render asks for a card, even on the free plan.
 
-- **The database expires after 30 days.** If it cannot be reached at startup, the app switches to its embedded Postgres and keeps working. Accounts and orders are then lost on restart. `/healthz` shows which storage is in use. To avoid this, point `DATABASE_URL` at a Neon database.
-- **The service sleeps when idle**, and waking takes about a minute. Open the app before a demo.
+After deploying, run `npm run smoke -- https://your-app`. If a hosted database cannot be reached at startup, the Docker version switches to its embedded Postgres instead of failing, and `/healthz` shows which one is in use.
 
 Any Docker host works: `docker build -t twiggy . && docker run -p 8787:8787 --env-file .env twiggy`.
 

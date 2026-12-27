@@ -91,6 +91,10 @@ Order status is a function of time since placement, written down when reached. A
 
 The LLM planner speaks the OpenAI-compatible protocol and tries providers in order. If all fail before the cart changes, the rules planner answers the same message. If one fails after the cart changed, Genie shows the cart instead of retrying, because a retry could add dishes twice. The rules planner is narrower but free and repeatable, which also makes it the baseline for evals and CI.
 
+## Hosting
+
+The same server runs in two shapes. In Docker it is one long-lived process. On Vercel (`src/server/vercel.ts`) it runs inside a function that may be stopped at any moment or run in several copies. That works because nothing that matters lives in memory: carts, confirmations, chats and order status are all in Postgres, and order status is worked out from the clock whenever someone reads it.
+
 ## Known limits
 
 - Rate limits and the one-turn-at-a-time lock are in memory, which suits one instance. More would need Redis.
