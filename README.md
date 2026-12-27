@@ -8,7 +8,7 @@
 
 ![The Twiggy landing page with an example Hinglish conversation](docs/landing.png)
 
-> **Version note.** The version submitted before the deadline is commit [`a1b9a9c`](https://github.com/batmandevx/twiggy-genie/tree/a1b9a9c), 27 Dec 2026. Later commits fix how spending limits written in words are read, add a menu card of safe alternatives, understand "no dosa" and "anything but", add restaurant browsing and menus, and refresh the design.
+> **Version note.** The version submitted before the deadline is commit [`a1b9a9c`](https://github.com/batmandevx/twiggy-genie/tree/a1b9a9c), 27 Dec 2026. Later commits fix how spending limits written in words are read, add a menu card of safe alternatives, understand "no dosa" and "anything but", add restaurant browsing, menus and real dish photos, and refresh the design.
 
 ## Try it in a minute
 
@@ -191,7 +191,7 @@ With no `DATABASE_URL` it uses an embedded Postgres in `.data/`. With no LLM key
 
 | Command | What it does |
 |---|---|
-| `npm test` | 132 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
+| `npm test` | 133 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
 | `npm run eval` | All 40 intents plus 10 extra cases, end to end |
 | `npm run check-data -- https://your-app` | Reads all 120 menus over MCP and compares every dish with `data/`, then checks 12,000 diet and allergy decisions against the raw labels |
 | `npm run smoke -- https://your-app` | Checks a deployment from outside, using only the public contract |
@@ -300,6 +300,7 @@ Any Docker host works: `docker build -t twiggy . && docker run -p 8787:8787 --en
 ## Bonus features
 
 - **Browse:** pick a dish or a restaurant, filter by time, rating and price, and add from the menu. Dishes that break your diet or allergies are left out of the list, and each menu says which and why
+- **Real photos:** one per dish, from Wikimedia Commons, each checked by title so a picture never shows an ingredient the dish does not have. Credits are at `/photos`, and a drawing takes over if a photo cannot load
 - **Order again:** when food arrives, one tap puts the same dishes back and shows a fresh preview
 - **Menu card:** up to three other dishes that fit your diet and allergies appear under a suggestion, laid out like a menu. Tap one to switch, with the same quantity
 - **One-tap replies:** "Haan", "Make it two" and "Anything cheaper?" appear when they fit. They send ordinary text, so every rule still applies
