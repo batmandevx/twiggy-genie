@@ -8,7 +8,7 @@
 
 ![The Twiggy landing page with an example Hinglish conversation](docs/landing.png)
 
-> **Version note.** The version submitted before the deadline is commit [`a1b9a9c`](https://github.com/batmandevx/twiggy-genie/tree/a1b9a9c), 27 Dec 2026. Later commits fix how spending limits written in words are read, add a menu card of safe alternatives, and refresh the design.
+> **Version note.** The version submitted before the deadline is commit [`a1b9a9c`](https://github.com/batmandevx/twiggy-genie/tree/a1b9a9c), 27 Dec 2026. Later commits fix how spending limits written in words are read, add a menu card of safe alternatives, understand "no dosa" and "anything but", add restaurant browsing and menus, and refresh the design.
 
 ## Try it in a minute
 
@@ -25,7 +25,11 @@ The demo makes you a vegetarian in Bengaluru with a peanut allergy and a ₹500 
 |---|---|
 | ![Genie refuses bhel puri because of peanut and previews a safe dish](docs/guardrail.png) | ![A ₹2,760 order waiting for a second yes](docs/second-yes.png) |
 | **Tracks it live** | **Starts from one sentence** |
-| ![An order being tracked beside the chat](docs/tracking.png) | ![The empty chat with one-tap ideas](docs/home.png) |
+| ![An order being tracked beside the chat](docs/tracking.png) | ![The first screen, with ideas, a peanut dare and a row of dishes](docs/home.png) |
+
+| Browse restaurants that suit you | Add straight from a menu |
+|---|---|
+| ![Restaurants near you with ratings, delivery time and how many dishes suit you](docs/browse.png) | ![A menu page with Add buttons beside the cart](docs/menu.png) |
 
 | Other safe dishes, one tap away | Your meal builds up as you order |
 |---|---|
@@ -166,9 +170,9 @@ Here $\alpha$ is 0.1 when you say you are in a hurry and 0.01 otherwise. $\beta$
 ```mermaid
 xychart-beta
   title "Task success, percent (rules planner)"
-  x-axis ["40 intents", "10 extra", "Unseen 1", "Unseen 2", "Unseen 3", "Unseen 4", "Unseen 5"]
+  x-axis ["40 intents", "10 extra", "Unseen 1", "Unseen 2", "Unseen 3", "Unseen 4", "Unseen 5", "Unseen 6"]
   y-axis "Success" 0 --> 100
-  bar [100, 100, 58, 67, 75, 40, 63]
+  bar [100, 100, 58, 67, 75, 40, 63, 63]
 ```
 
 The unseen batches are first runs, before any fix. None of them broke a diet, an allergy or the confirmation step. One misread a spending limit, and [it is written up below](#evals), as is [what the first dataset run got wrong](#what-the-first-run-got-wrong). The live app runs this rules planner unless an LLM key is set.
@@ -187,8 +191,9 @@ With no `DATABASE_URL` it uses an embedded Postgres in `.data/`. With no LLM key
 
 | Command | What it does |
 |---|---|
-| `npm test` | 110 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
+| `npm test` | 132 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
 | `npm run eval` | All 40 intents plus 10 extra cases, end to end |
+| `npm run check-data -- https://your-app` | Reads all 120 menus over MCP and compares every dish with `data/`, then checks 12,000 diet and allergy decisions against the raw labels |
 | `npm run smoke -- https://your-app` | Checks a deployment from outside, using only the public contract |
 
 ## Get a test token
@@ -249,7 +254,7 @@ npx @modelcontextprotocol/inspector --cli https://your-app/mcp --transport http 
 | Rules (no LLM) | 40/40 | 10/10 | 0 | 3.9 | 41 / 56 ms | $0 |
 | LLM | not run yet | | | | | |
 
-**The 40/40 is a regression check, not a prediction.** The rules planner was developed against those intents. To see how it copes with new wording, I wrote five more batches and ran each once before changing any code:
+**The 40/40 is a regression check, not a prediction.** The rules planner was developed against those intents. To see how it copes with new wording, I wrote six more batches and ran each once before changing any code:
 
 | Batch, first run | Task success | Constraint violations |
 |---|---|---|
@@ -258,16 +263,19 @@ npx @modelcontextprotocol/inspector --cli https://your-app/mcp --transport http 
 | Held-out 3, written after fixing batch 2 | 9/12 | 0 |
 | Held-out 4, written after fixing batch 3 | 4/10 | **1** |
 | Held-out 5, written after fixing batch 4 | 5/8 | 0 |
+| Held-out 6, about saying no to food | 5/8 | 0 |
 
-Across all five first runs that is 40 of 66, so expect the rules planner to understand roughly three new phrasings in five. When it misses, it usually asks or offers something else.
+Across all six first runs that is 45 of 74, so expect the rules planner to understand roughly three new phrasings in five. When it misses, it usually asks or offers something else.
 
-**The one violation was about money.** "Two hundred bucks is all i have" was read as a quantity of two, and the simulated user accepted a ₹544 order. Amounts in words ("two hundred", "dhai sau") are now turned into digits before anything else is read, and any sum of money is treated as a limit unless the user asks to go above it. After the fixes, all five batches run with no violations. No first run broke a diet, an allergy or the confirmation step.
+**The one violation was about money.** "Two hundred bucks is all i have" was read as a quantity of two, and the simulated user accepted a ₹544 order. Amounts in words ("two hundred", "dhai sau") are now turned into digits before anything else is read, and any sum of money is treated as a limit unless the user asks to go above it. After the fixes, all batches run with no violations. No first run broke a diet, an allergy or the confirmation step.
+
+**The grader was too kind to batch 6.** It passed "anything but dosa" even though Genie served a dosa, because the case only checked that an order was confirmed. Reading the transcripts, two of the eight replies were right. Genie had no idea of "no" for food that is not an allergy: "does not eat anything too spicy" was heard as a wish for spice, and "no chicken today" searched for chicken. Foods and tastes the user turns down are now kept apart from what they ask for, applied to every search and menu read in that chat, and lifted if they ask for the dish by name.
 
 The first-run transcripts are in `evals/results/`. Some misses (K6, K8, M5) are Genie asking before it empties a cart. They still count as misses.
 
 Most batch 1 failures had one cause: words like "party" or "town" were treated as part of the dish name. Now, once a dish or a taste is recognised, the remaining words are ignored, and near-misses like "chiken" are corrected.
 
-To fill in the LLM row, set `GEMINI_API_KEY` and run `npm run eval -- --brain llm`. Add `--delay 4000` on a free tier. Run `--heldout 1` to `5` as well, since those are the fairer comparison.
+To fill in the LLM row, set `GEMINI_API_KEY` and run `npm run eval -- --brain llm`. Add `--delay 4000` on a free tier. Run `--heldout 1` to `6` as well, since those are the fairer comparison.
 
 **The dataset cannot satisfy some intents literally.** Pune and Delhi have no biryani restaurant (intents 5, 15, 29). Mumbai and Hyderabad have no dessert restaurant (20, 34). Hyderabad has no Chinese restaurant (10, 40). "Spice House 7" (6) does not exist. Genie passes these by saying so and offering a substitute or asking. For 5, 15 and 29 the simulated user accepts the substitute and the flow continues.
 
@@ -291,6 +299,8 @@ Any Docker host works: `docker build -t twiggy . && docker run -p 8787:8787 --en
 
 ## Bonus features
 
+- **Browse:** pick a dish or a restaurant, filter by time, rating and price, and add from the menu. Dishes that break your diet or allergies are left out of the list, and each menu says which and why
+- **Order again:** when food arrives, one tap puts the same dishes back and shows a fresh preview
 - **Menu card:** up to three other dishes that fit your diet and allergies appear under a suggestion, laid out like a menu. Tap one to switch, with the same quantity
 - **One-tap replies:** "Haan", "Make it two" and "Anything cheaper?" appear when they fit. They send ordinary text, so every rule still applies
 - **Group orders:** press "Order with friends" in the cart and share the link. Friends need no account. They can only add dishes, and only ones that fit the host's diet and allergies

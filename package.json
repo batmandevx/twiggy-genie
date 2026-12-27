@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "tsx evals/run.ts",
+    "check-data": "tsx evals/check-data.ts",
     "smoke": "tsx evals/mcp-smoke.ts",
     "inspect": "npx -y @modelcontextprotocol/inspector"
   },
