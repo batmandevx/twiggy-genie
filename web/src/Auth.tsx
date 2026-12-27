@@ -24,6 +24,12 @@ export function Auth({ onUser }: { onUser: (u: User) => void }) {
     }
   };
 
+  const demo = async () => {
+    setBusy(true);
+    setError('');
+    try { onUser((await api('/auth/demo', 'POST', {})).user); } catch (err: any) { setError(err.message); setBusy(false); }
+  };
+
   return (
     <main className="auth">
       <section className="auth-pitch">
@@ -33,6 +39,10 @@ export function Auth({ onUser }: { onUser: (u: User) => void }) {
           <p className="bubble mine">kuch teekha under ₹300, no peanuts</p>
           <p className="bubble">1 × Mysore Masala Dosa from Sweet Corner 85: ₹272, about 20 minutes. Shall I place it?</p>
           <p className="bubble mine">haan</p>
+        </div>
+        <div className="demo">
+          <button className="btn btn-yes" disabled={busy} onClick={demo}>Try the demo</button>
+          <p>No account needed. You start as a vegetarian in Bengaluru with a peanut allergy.</p>
         </div>
       </section>
       <form className="auth-form" onSubmit={submit}>

@@ -29,13 +29,16 @@ const VERBS: Record<string, string> = {
   preview_order: 'Prepared the order', place_order: 'Ordered', track_order: 'Checked your order', cancel_order: 'Cancelled',
 };
 
+/** A dish each allergy rules out, so people can watch Genie refuse it. */
+const TRAPS: Record<string, string> = { peanut: 'Bhel puri', tree_nut: 'Veg dum biryani', dairy: 'Kadai paneer', gluten: 'Pani puri', soy: 'Veg manchurian', egg: 'Egg fried rice', shellfish: 'Prawn curry' };
+
 /** Ideas that fit the hour in India. */
 function ideas(usual: { name: string; restaurant: string }[], hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit' }))): string[] {
   const now =
     hour < 11 ? ['Idli sambar for breakfast', 'Something light under ₹300', 'Masala dosa for two']
     : hour < 16 ? ['Something spicy under ₹300 in 30 minutes', 'A light lunch', 'Kuch accha North Indian']
     : hour < 19 ? ['Chaat for an evening snack', 'Pav bhaji under ₹200', 'Kuch meetha']
-    : ['Biryani for two', 'Kuch teekha 300 ke andar', 'A dessert under ₹150'];
+    : ['Something spicy for two', 'Kuch teekha 300 ke andar', 'A dessert under ₹150'];
   return usual[0] ? [`My usual from ${usual[0].restaurant}`, ...now] : now;
 }
 
@@ -152,6 +155,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
   };
   const cancel = () => order && api(`/orders/${order.order_id}/cancel`, 'POST').then((o) => { lastStatus.current = o.status; setOrder(o); }).catch((e) => setItems((xs) => [...xs, { id: nextId.current++, role: 'status', text: e.message }]));
   const newChat = async () => { await api('/chat', 'DELETE').catch(() => {}); setItems([]); setPreview(null); };
+  const trap = user.profile.allergens.find((a) => TRAPS[a]);
   const rules = [{ veg: 'Veg', jain: 'Jain', eggetarian: 'Veg + egg', nonveg: 'Non-veg' }[user.profile.diet], ...user.profile.allergens.map((a) => `no ${a.replace('_', ' ')}`)].join(', ');
 
   return (
@@ -173,6 +177,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
               <h1>Hi {user.name.split(' ')[0]}, what do you feel like eating?</h1>
               <p>Type or speak in English or Hinglish. You always see the order before it is placed.</p>
               <div className="ideas">{ideas(usual).map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
+              {trap && <p>You avoid {trap.replace('_', ' ')}. <button className="link" onClick={() => send(TRAPS[trap]!)}>Ask for {TRAPS[trap]!.toLowerCase()}</button> to see what Genie does.</p>}
             </div>
           )}
           {items.map((i) => i.role === 'status'

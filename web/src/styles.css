@@ -58,6 +58,11 @@ legend { padding: 0; font-weight: 500; }
 .auth-form { padding: clamp(1.5rem, 4vw, 3.5rem); display: grid; gap: 1.1rem; align-content: center; width: 100%; max-width: 34rem; }
 .auth-form h2 { font-size: 1.7rem; }
 
+.demo { display: flex; align-items: center; gap: 1rem; margin-bottom: auto; }
+.demo p { max-width: 21rem; line-height: 1.35; }
+.demo .btn { white-space: nowrap; font-size: 1.1rem; min-height: 50px; }
+.auth-pitch .sample { margin-bottom: 0; }
+
 /* Chat */
 .app { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(340px, 400px); }
 .top { display: flex; align-items: center; gap: 1.5rem; padding: 0.7rem clamp(1rem, 3vw, 2rem); border-bottom: 1.5px solid var(--leaf-line); }
@@ -157,6 +162,7 @@ dd { text-align: right; }
   .auth-pitch { gap: 1rem; padding: 1.5rem; }
   .auth-pitch h1 { max-width: none; }
   .sample { display: none; }
+  .demo { margin: 0; }
   .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
   .top { flex-wrap: wrap; gap: 0.2rem 1rem; }
   .top nav { gap: 0.8rem; font-size: 0.9rem; }
