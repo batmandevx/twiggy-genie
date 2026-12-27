@@ -8,7 +8,7 @@
 
 ![The Twiggy landing page with an example Hinglish conversation](docs/landing.png)
 
-> **Version note.** The version submitted before the deadline is commit [`a1b9a9c`](https://github.com/batmandevx/twiggy-genie/tree/a1b9a9c), 27 Dec 2026. Later commits fix how spending limits written in words are read, add dish cards, and refresh the design.
+> **Version note.** The version submitted before the deadline is commit [`a1b9a9c`](https://github.com/batmandevx/twiggy-genie/tree/a1b9a9c), 27 Dec 2026. Later commits fix how spending limits written in words are read, add a menu card of safe alternatives, and refresh the design.
 
 ## Try it in a minute
 
@@ -27,7 +27,9 @@ The demo makes you a vegetarian in Bengaluru with a peanut allergy and a ₹500 
 | **Tracks it live** | **Starts from one sentence** |
 | ![An order being tracked beside the chat](docs/tracking.png) | ![The empty chat with one-tap ideas](docs/home.png) |
 
-![Other safe dishes shown as cards under the suggestion](docs/options.png)
+| Other safe dishes, one tap away | Your meal builds up as you order |
+|---|---|
+| ![Other safe dishes on a menu card under the suggestion](docs/options.png) | ![Three dishes in the cart, served as plates beside the chat](docs/meal.png) |
 
 <details><summary>On a phone</summary>
 
@@ -289,13 +291,15 @@ Any Docker host works: `docker build -t twiggy . && docker run -p 8787:8787 --en
 
 ## Bonus features
 
-- **Dish cards:** up to three other dishes that fit your diet and allergies appear under a suggestion. Tap one to switch, with the same quantity
+- **Menu card:** up to three other dishes that fit your diet and allergies appear under a suggestion, laid out like a menu. Tap one to switch, with the same quantity
 - **One-tap replies:** "Haan", "Make it two" and "Anything cheaper?" appear when they fit. They send ordinary text, so every rule still applies
 - **Group orders:** press "Order with friends" in the cart and share the link. Friends need no account. They can only add dishes, and only ones that fit the host's diet and allergies
 - **Voice:** speak an order and have replies read aloud. Speech input needs Chrome, Edge or Safari
 - **Hinglish:** "kuch teekha 300 ke andar", "do kar do", "haan"
 - **Time of day:** suggestions follow the hour in India, and your usual comes first
 - **Also:** order memory ("my usual"), a readable tool trace, and live status pushed into the chat
+
+![The page friends see, with the shared menu, cart and meal](docs/group.png)
 
 ## Decisions worth knowing
 
