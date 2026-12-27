@@ -105,7 +105,7 @@ export function createApp(db: Db, genie: Genie, publicUrl: string) {
   app.post('/api/eval/token', rateLimit(300, 60_000, (r) => r.ip ?? ''), async (req, res) => {
     if (!config.evalTokenEnabled) throw new AppError('DISABLED', 'Eval tokens are switched off.', 404);
     const profile = profileIn.parse(req.body);
-    const userId = await users.createEvalUser(db, profile);
+    const userId = await users.createGuestUser(db, profile);
     const { token, expires_at } = await users.issueToken(db, userId, 'mcp', 'eval', DAY);
     res.json({ token, expires_at, user_id: userId, profile: (await users.getUser(db, userId)).profile });
   });
@@ -118,6 +118,10 @@ export function createApp(db: Db, genie: Genie, publicUrl: string) {
   };
   const authLimit = rateLimit(20, 60_000, (r) => `${r.ip}`);
   app.post('/api/auth/signup', authLimit, async (req, res) => startSession(res, await users.signUp(db, signUpIn.parse(req.body))));
+  // A visitor can try everything without signing up. The profile has an allergy, so the guardrails are easy to see.
+  app.post('/api/auth/demo', authLimit, async (_req, res) => {
+    await startSession(res, await users.createGuestUser(db, { diet: 'veg', allergens: ['peanut'], budget: 500, city: 'Bengaluru' }, 'Guest'));
+  });
   app.post('/api/auth/login', authLimit, async (req, res) => {
     const { email, password } = loginIn.parse(req.body);
     await startSession(res, await users.logIn(db, email, password));
