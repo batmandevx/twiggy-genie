@@ -212,6 +212,29 @@ function sorter(by: SearchInput['sort_by']) {
   return (a: D, b: D) => b.rating - a.rating || a.price - b.price;
 }
 
+const SIZES = / \((Combo|Large|Regular|Special)\)$/;
+export const baseName = (dish: string) => dish.replace(SIZES, '');
+
+/** The browse screen: every restaurant that delivers here, described only by the dishes this person can eat. */
+export async function browse(sql: Sql, user: User) {
+  const constraints = await constraintsFor(sql, user);
+  const restaurants = await sql.query<Restaurant>(`SELECT ${R_COLS} FROM restaurants WHERE city=$1`, [user.profile.city]);
+  const dishes = Map.groupBy(await sql.query<Dish>(`SELECT ${D_COLS} FROM dishes WHERE restaurant_id = ANY($1)`, [restaurants.map((r) => r.id)]), (d) => d.restaurant_id);
+  const places = restaurants.flatMap((r) => {
+    const info = describeRestaurant(r, user);
+    const mine = (dishes.get(r.id) ?? []).filter((d) => checkDish(d, constraints).length === 0);
+    if (!info.delivers_to_user || !mine.length) return [];
+    const cheapest = new Map<string, number>();
+    for (const d of mine) cheapest.set(baseName(d.name), Math.min(d.price, cheapest.get(baseName(d.name)) ?? Infinity));
+    return [{
+      id: r.id, name: r.name, cuisine: r.cuisine, rating: r.rating, price_band: r.price_band, open_hours: r.open_hours, is_open: info.is_open, distance_km: info.distance_km,
+      eta_minutes: Math.min(...mine.map((d) => d.prep_minutes)) + info.travel_minutes, suits: mine.length, total: dishes.get(r.id)!.length,
+      dishes: [...cheapest].map(([name, from]) => ({ name, from })),
+    }];
+  });
+  return { city: user.profile.city, places: places.sort((a, b) => Number(b.is_open) - Number(a.is_open) || b.rating - a.rating) };
+}
+
 export async function getMenu(sql: Sql, user: User, restaurantId: string, extra?: { diet?: Diet; avoid_allergens?: string[] }) {
   const r = await getRestaurant(sql, restaurantId);
   const info = describeRestaurant(r, user);

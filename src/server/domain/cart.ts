@@ -65,7 +65,7 @@ export async function addToCart(db: Db, user: User, input: AddInput) {
           'CART_RESTAURANT_CONFLICT',
           `The cart has food from ${current.name}. One order comes from one restaurant. Ask the user, then retry with replace_cart true to start over with ${restaurant.name}.`,
           409,
-          { cart_restaurant: current.name, new_restaurant: restaurant.name },
+          { cart_restaurant: current.name, new_restaurant: restaurant.name, dish: { name: dish.name, price: dish.price } },
         );
       }
       await emptyCart(sql, user.id);
