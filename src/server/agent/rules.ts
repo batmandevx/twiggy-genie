@@ -102,7 +102,8 @@ class Planner {
     if (!r.ok) {
       if (r.error.code === 'CART_EMPTY') return this.say('Your cart is empty. What would you like?', 'Cart khali hai. Kya mangwana hai?');
       if (r.error.code === 'OVER_MAX_TOTAL') {
-        return this.say(`${head}That comes to ${rs(r.error.details.total)}, over your ${rs(r.error.details.max_total)} limit, so I have not prepared the order. Give me a higher limit, or tell me what to change.`);
+        const [total, limit] = [rs(r.error.details.total), rs(r.error.details.max_total)];
+        return this.ask({ kind: 'raise' }, `${head}That comes to ${total}, over the ${limit} you set. Go over it, or should I change something?`, `${head}Total ${total} hai, aapki ${limit} ki limit se zyada. Phir bhi chalega?`);
       }
       return this.say(head + r.error.message);
     }
@@ -134,6 +135,7 @@ class Planner {
     this.say(r.error.message);
   }
   answer(q: Question) {
+    if (q.kind === 'raise') { this.t.state.maxTotal = null; return this.preview(); }
     if (q.kind === 'offer') return this.add(q.dish_id, q.quantity);
     if (q.kind === 'instead') { this.p.startOver = true; return this.add(q.dish_id, q.quantity); }
     if (q.kind === 'replace') return this.add(q.dish_id, q.quantity, '', true);

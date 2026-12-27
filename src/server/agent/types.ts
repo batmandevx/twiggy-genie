@@ -28,6 +28,8 @@ export interface ChatMessage { role: 'user' | 'assistant'; text: string; trace?:
 export type Question =
   | { kind: 'vague' }
   | { kind: 'offer'; dish_id: string; quantity: number }
+  /** Drop the spending limit the user stated earlier. A yes here only leads to a preview, never to an order. */
+  | { kind: 'raise' }
   /** Swap everything in the cart for this dish. */
   | { kind: 'instead'; dish_id: string; quantity: number }
   | { kind: 'replace'; dish_id: string; quantity: number };

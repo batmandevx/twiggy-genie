@@ -147,7 +147,7 @@ export function parse(text: string): Parsed {
   // Edits -------------------------------------------------------------------------------------------
   const set =
     rest.match(new RegExp(`\\b(?:make|change|update)\\s+(?:it|that|this|them|the [a-z ]+?)\\s+(?:to\\s+|into\\s+)?(?:for\\s+)?(${NUM})\\b`)) ??
-    rest.match(new RegExp(`^(?:just |only |ok |actually )*(${NUM}|do)(?: plates?)?(?: kar do| please| kardo| karo)?$`));
+    rest.match(new RegExp(`^(?:just |only |ok |actually )*(${NUM}|do)(?: plates?)?(?: of (?:them|those|that|it|these))?(?: kar do| please| kardo| karo)?$`));
   const more = rest.match(new RegExp(`\\b(?:(${NUM}) more|another (${NUM})?|ek aur|once more)\\b`));
   const swap = rest.match(/\b(?:swap|replace|switch|change|badal\w*)\s+(?:the\s+|my\s+)?(.+?)\s+(?:for|with|to|se)\s+(.+)$/);
   if (/\b(clear|empty|reset)\b.{0,10}\b(cart|everything|basket|all)\b|\bstart over\b/.test(rest)) p.command = 'clear';
