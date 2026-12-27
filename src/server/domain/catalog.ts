@@ -139,7 +139,8 @@ export async function searchRestaurants(sql: Sql, user: User, input: SearchInput
   const nameTokens = (r: Restaurant) => r.name.toLowerCase().split(/[^a-z0-9]+/).map(singular);
   // Compared with the words as typed: synonyms would turn "Sweet Co 111" into "dessert co 111".
   const typed = (input.query ?? '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(singular);
-  const namesRestaurant = (r: Restaurant) => typed.every((t) => nameTokens(r).includes(t));
+  // "dosa" alone is a craving. It must not match Dosa Junction, which may sell only desserts.
+  const namesRestaurant = (r: Restaurant) => typed.some((t) => !FOOD.has(t)) && typed.every((t) => nameTokens(r).includes(t));
   const byName = typed.some((t) => /^\d+$/.test(t)) ? restaurants.filter(namesRestaurant) : [];
   const dishHas = (r: Restaurant, d: Dish, t: string) =>
     d.name.toLowerCase().split(/[^a-z0-9]+/).map(singular).includes(t) || r.cuisine.toLowerCase().split(' ').map(singular).includes(t);
