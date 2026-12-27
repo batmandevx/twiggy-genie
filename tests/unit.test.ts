@@ -80,6 +80,7 @@ describe('parser', () => {
     expect(parse('chiken biriyani pls').terms.sort()).toEqual(['biryani', 'chicken']);
     expect(parse('I want something better').terms).toEqual([]);
     expect(parse('nuts can kill me. I want a dessert').avoid).toEqual(['peanut', 'tree_nut']);
+    expect(parse('10 of them').edit).toMatchObject({ kind: 'set', quantity: 10 });
     expect(parse('add two more').edit).toMatchObject({ kind: 'more', quantity: 2 });
     expect(parse('dinner, nothing too hot').lessSpicy).toBe(true);
     expect(parse('nothing in mind').lessSpicy).toBe(false);

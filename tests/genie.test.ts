@@ -115,6 +115,16 @@ describe('Genie with a language model', () => {
 });
 
 describe('Genie rules planner', () => {
+  it('lets the user go over their own limit, but still previews first', async () => {
+    const u = await evalUser(app);
+    script(...Array(9).fill({ status: 500 }));
+    await u.chat('mysore masala dosa under 400');
+    expect((await u.chat('make it two')).reply).toMatch(/over the ₹400 you set/);
+    const raised = await u.chat('yes');
+    expect(raised.reply).toMatch(/Shall I place it/);
+    expect(await u.orders()).toHaveLength(0);
+    expect((await u.chat('yes')).reply).toMatch(/^Ordered/);
+  });
   it('remembers the usual', async () => {
     const u = await evalUser(app);
     script({ status: 429 }, { status: 429 }, { status: 429 });

@@ -40,6 +40,12 @@ describe('auth', () => {
     const session = res.headers.get('set-cookie')!.split(';')[0]!.split('=')[1]!;
     expect((await post('/mcp', body, { Authorization: `Bearer ${session}` })).status).toBe(401);
   });
+  it('lets a visitor in without an account, one user each', async () => {
+    const visit = async () => (await (await post('/api/auth/demo', {})).json() as any).user;
+    const [a, b] = [await visit(), await visit()];
+    expect(a).toMatchObject({ name: 'Guest', email: null, profile: { diet: 'veg', allergens: ['peanut'] } });
+    expect(a.id).not.toBe(b.id);
+  });
   it('validates the eval profile', async () => {
     expect((await post('/api/eval/token', { diet: 'keto', allergens: [], city: 'Pune' })).status).toBe(400);
     expect((await post('/api/eval/token', { diet: 'veg', allergens: [], city: 'Paris' })).status).toBe(400);
