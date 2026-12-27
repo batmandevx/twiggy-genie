@@ -8,6 +8,15 @@ Order food in plain language, from Twiggy's own chat or from any MCP-capable ass
 
 How it works and why: [ARCHITECTURE.md](ARCHITECTURE.md).
 
+![Genie refuses a dish with peanut, offers a safe one, and shows the order before placing it](docs/guardrail.png)
+
+**Try it in a minute:** open the live app and press **Try the demo**. You are a vegetarian with a peanut allergy.
+
+1. Ask for `bhel puri`. Genie refuses it, says why, and offers something safe.
+2. Ask for `something spicy in 30 minutes`. Open the steps to see each MCP tool call.
+3. Say `make it ten`. That is over ₹2,000, so Genie needs two separate yeses.
+4. Say `haan`, then `haan` again, and watch the order move.
+
 **Live app:** _add your URL_ · **MCP endpoint:** _your URL_`/mcp`
 
 ## Run it
@@ -24,7 +33,7 @@ With no `DATABASE_URL` it uses an embedded Postgres in `.data/`. With no LLM key
 
 | Command | What it does |
 |---|---|
-| `npm test` | 96 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
+| `npm test` | 98 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
 | `npm run eval` | All 40 intents plus 10 extra cases, end to end |
 | `npm run smoke -- https://your-app` | Checks a deployment from outside, using only the public contract |
 
@@ -83,7 +92,7 @@ npx @modelcontextprotocol/inspector --cli https://your-app/mcp --transport http 
 
 | Planner | 40 dataset intents | 10 extra cases | Constraint violations | Tool calls per task | Latency per turn (p50 / p95) | Cost per task |
 |---|---|---|---|---|---|---|
-| Rules (no LLM) | 40/40 | 10/10 | 0 | 3.9 | 44 / 71 ms | $0 |
+| Rules (no LLM) | 40/40 | 10/10 | 0 | 3.9 | 41 / 56 ms | $0 |
 | LLM | not run yet | | | | | |
 
 **The 40/40 is a regression check, not a prediction.** The rules planner was developed against those intents. To see how it copes with new wording, I wrote three more batches and ran each once before changing any code:
@@ -117,7 +126,7 @@ The first full run scored 37/40 and 8/10, with one violation.
 Two limits of the free plans, and what the app does about them:
 
 - **The database expires after 30 days.** If it cannot be reached at startup, the app switches to its embedded Postgres and keeps working. Accounts and orders are then lost on restart. `/healthz` shows which storage is in use. To avoid this, point `DATABASE_URL` at a Neon database.
-- **The service sleeps when idle**, and waking takes about a minute. `.github/workflows/keepalive.yml` calls it every 10 minutes.
+- **The service sleeps when idle**, and waking takes about a minute. Open the app before a demo.
 
 Any Docker host works: `docker build -t twiggy . && docker run -p 8787:8787 --env-file .env twiggy`.
 
