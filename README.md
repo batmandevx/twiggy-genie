@@ -8,6 +8,8 @@
 
 ![The Twiggy landing page with an example Hinglish conversation](docs/landing.png)
 
+> **Version note.** The version submitted before the deadline is commit [`a1b9a9c`](https://github.com/batmandevx/twiggy-genie/tree/a1b9a9c), 27 Dec 2026. Later commits fix how spending limits written in words are read, add dish cards, and refresh the design.
+
 ## Try it in a minute
 
 The demo makes you a vegetarian in Bengaluru with a peanut allergy and a ₹500 budget.
@@ -24,6 +26,8 @@ The demo makes you a vegetarian in Bengaluru with a peanut allergy and a ₹500 
 | ![Genie refuses bhel puri because of peanut and previews a safe dish](docs/guardrail.png) | ![A ₹2,760 order waiting for a second yes](docs/second-yes.png) |
 | **Tracks it live** | **Starts from one sentence** |
 | ![An order being tracked beside the chat](docs/tracking.png) | ![The empty chat with one-tap ideas](docs/home.png) |
+
+![Other safe dishes shown as cards under the suggestion](docs/options.png)
 
 <details><summary>On a phone</summary>
 
@@ -160,12 +164,12 @@ Here $\alpha$ is 0.1 when you say you are in a hurry and 0.01 otherwise. $\beta$
 ```mermaid
 xychart-beta
   title "Task success, percent (rules planner)"
-  x-axis ["40 intents", "10 extra", "Unseen 1", "Unseen 2", "Unseen 3"]
+  x-axis ["40 intents", "10 extra", "Unseen 1", "Unseen 2", "Unseen 3", "Unseen 4", "Unseen 5"]
   y-axis "Success" 0 --> 100
-  bar [100, 100, 58, 67, 75]
+  bar [100, 100, 58, 67, 75, 40, 63]
 ```
 
-The unseen batches are first runs, before any fix. There were no diet, allergy or confirmation violations in any of these runs. The very first dataset run did have one, and [it is written up below](#what-the-first-run-got-wrong). The live app runs this rules planner unless an LLM key is set.
+The unseen batches are first runs, before any fix. None of them broke a diet, an allergy or the confirmation step. One misread a spending limit, and [it is written up below](#evals), as is [what the first dataset run got wrong](#what-the-first-run-got-wrong). The live app runs this rules planner unless an LLM key is set.
 
 ## Run it
 
@@ -181,7 +185,7 @@ With no `DATABASE_URL` it uses an embedded Postgres in `.data/`. With no LLM key
 
 | Command | What it does |
 |---|---|
-| `npm test` | 98 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
+| `npm test` | 110 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
 | `npm run eval` | All 40 intents plus 10 extra cases, end to end |
 | `npm run smoke -- https://your-app` | Checks a deployment from outside, using only the public contract |
 
@@ -243,19 +247,25 @@ npx @modelcontextprotocol/inspector --cli https://your-app/mcp --transport http 
 | Rules (no LLM) | 40/40 | 10/10 | 0 | 3.9 | 41 / 56 ms | $0 |
 | LLM | not run yet | | | | | |
 
-**The 40/40 is a regression check, not a prediction.** The rules planner was developed against those intents. To see how it copes with new wording, I wrote three more batches and ran each once before changing any code:
+**The 40/40 is a regression check, not a prediction.** The rules planner was developed against those intents. To see how it copes with new wording, I wrote five more batches and ran each once before changing any code:
 
 | Batch, first run | Task success | Constraint violations |
 |---|---|---|
 | Held-out 1 (`evals/heldout-1.json`) | 14/24 | 0 |
 | Held-out 2, written after fixing batch 1 | 8/12 | 0 |
 | Held-out 3, written after fixing batch 2 | 9/12 | 0 |
+| Held-out 4, written after fixing batch 3 | 4/10 | **1** |
+| Held-out 5, written after fixing batch 4 | 5/8 | 0 |
 
-So expect the rules planner to understand roughly two to three new phrasings in four. When it misses, it asks or offers something else; it did not break a diet, an allergy or the confirmation step in any of the 48 cases. The first-run transcripts are in `evals/results/`. Some misses (K6, K8, M5) are Genie asking before it empties a cart. They still count as misses.
+Across all five first runs that is 40 of 66, so expect the rules planner to understand roughly three new phrasings in five. When it misses, it usually asks or offers something else.
+
+**The one violation was about money.** "Two hundred bucks is all i have" was read as a quantity of two, and the simulated user accepted a ₹544 order. Amounts in words ("two hundred", "dhai sau") are now turned into digits before anything else is read, and any sum of money is treated as a limit unless the user asks to go above it. After the fixes, all five batches run with no violations. No first run broke a diet, an allergy or the confirmation step.
+
+The first-run transcripts are in `evals/results/`. Some misses (K6, K8, M5) are Genie asking before it empties a cart. They still count as misses.
 
 Most batch 1 failures had one cause: words like "party" or "town" were treated as part of the dish name. Now, once a dish or a taste is recognised, the remaining words are ignored, and near-misses like "chiken" are corrected.
 
-To fill in the LLM row, set `GEMINI_API_KEY` and run `npm run eval -- --brain llm`. Add `--delay 4000` on a free tier. Run `--heldout 1`, `2` and `3` as well, since those are the fairer comparison.
+To fill in the LLM row, set `GEMINI_API_KEY` and run `npm run eval -- --brain llm`. Add `--delay 4000` on a free tier. Run `--heldout 1` to `5` as well, since those are the fairer comparison.
 
 **The dataset cannot satisfy some intents literally.** Pune and Delhi have no biryani restaurant (intents 5, 15, 29). Mumbai and Hyderabad have no dessert restaurant (20, 34). Hyderabad has no Chinese restaurant (10, 40). "Spice House 7" (6) does not exist. Genie passes these by saying so and offering a substitute or asking. For 5, 15 and 29 the simulated user accepts the substitute and the flow continues.
 
@@ -279,6 +289,7 @@ Any Docker host works: `docker build -t twiggy . && docker run -p 8787:8787 --en
 
 ## Bonus features
 
+- **Dish cards:** up to three other dishes that fit your diet and allergies appear under a suggestion. Tap one to switch, with the same quantity
 - **One-tap replies:** "Haan", "Make it two" and "Anything cheaper?" appear when they fit. They send ordinary text, so every rule still applies
 - **Group orders:** press "Order with friends" in the cart and share the link. Friends need no account. They can only add dishes, and only ones that fit the host's diet and allergies
 - **Voice:** speak an order and have replies read aloud. Speech input needs Chrome, Edge or Safari
