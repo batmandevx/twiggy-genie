@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { isNo, isYes, parse } from '../src/server/agent/parse.ts';
+import { needsSsl } from '../src/server/db.ts';
+import { providersFromEnv } from '../src/server/agent/llm.ts';
 import { isWithinHours, travelMinutes } from '../src/server/domain/geo.ts';
 import { schedule } from '../src/server/domain/orders.ts';
 import { checkDish, normaliseAllergens, normaliseDiet } from '../src/server/domain/policy.ts';
@@ -103,5 +105,16 @@ describe('time', () => {
     const t = Object.values(schedule(18, 12, 4));
     expect(t).toEqual(t.toSorted((a, b) => a - b));
     expect(t).toEqual([0, 20, 60, 132, 180]);
+  });
+});
+
+describe('settings', () => {
+  it('uses SSL only for public databases', () => {
+    expect(needsSsl('postgres://u:p@ep-cool-1.ap-southeast-1.aws.neon.tech/db?sslmode=require')).toBe(true);
+    for (const u of ['postgres://u:p@dpg-abc123-a/db', 'postgres://postgres@localhost:5432/t', 'postgres://u@db.example.com/x?sslmode=disable']) expect(needsSsl(u), u).toBe(false);
+  });
+  it('treats a placeholder key as no key', () => {
+    expect(providersFromEnv({ GEMINI_API_KEY: 'none' })).toEqual([]);
+    expect(providersFromEnv({ GEMINI_API_KEY: ' a-long-enough-key ' })[0]).toMatchObject({ name: 'gemini', key: 'a-long-enough-key' });
   });
 });
