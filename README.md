@@ -17,7 +17,7 @@ How it works and why: [ARCHITECTURE.md](ARCHITECTURE.md).
 3. Say `make it ten`. That is over ₹2,000, so Genie needs two separate yeses.
 4. Say `haan`, then `haan` again, and watch the order move.
 
-**Live app:** _add your URL_ · **MCP endpoint:** _your URL_`/mcp`
+**Live app:** [https://twiggy-genie-omega-woad.vercel.app](https://twiggy-genie-omega-woad.vercel.app) · **MCP endpoint:** `https://twiggy-genie-omega-woad.vercel.app/mcp`
 
 ## Run it
 
