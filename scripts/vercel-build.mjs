@@ -22,7 +22,7 @@ cpSync('src/server/agent/prompt.md', `${fn}/prompt.md`);
 mkdirSync(`${fn}/data`);
 for (const f of ['restaurants.json', 'dishes.json']) cpSync(`data/${f}`, `${fn}/data/${f}`);
 
-writeFileSync(`${fn}/.vc-config.json`, JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, supportsResponseStreaming: true, maxDuration: 60, memory: 1024, regions: ['sin1'] }));
+writeFileSync(`${fn}/.vc-config.json`, JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, supportsResponseStreaming: true, maxDuration: 60, memory: 1024, regions: ['iad1'] }));
 writeFileSync(`${out}/config.json`, JSON.stringify({
   version: 3,
   routes: [
