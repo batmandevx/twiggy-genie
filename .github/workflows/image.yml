@@ -1,0 +1,18 @@
+name: image
+on: [push]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: docker build -t twiggy .
+      # Same memory as Render's free plan, and a database that does not answer
+      - run: docker run -d --name twiggy --memory 512m --memory-swap 512m -e DATABASE_URL=postgresql://u:p@nowhere/x -p 8787:8787 twiggy
+      - run: npm ci
+      - run: curl --retry 40 --retry-delay 2 --retry-all-errors -fsS http://localhost:8787/healthz
+      - run: npm run smoke -- http://localhost:8787
+      - run: docker stats --no-stream twiggy
+      - if: always()
+        run: docker logs twiggy
