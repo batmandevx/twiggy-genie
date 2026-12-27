@@ -6,6 +6,7 @@ import { providersFromEnv } from '../src/server/agent/llm.ts';
 import { isWithinHours, travelMinutes } from '../src/server/domain/geo.ts';
 import { schedule } from '../src/server/domain/orders.ts';
 import { checkDish, normaliseAllergens, normaliseDiet } from '../src/server/domain/policy.ts';
+import { photo, PHOTOS } from '../web/src/photos.ts';
 import { sanitiseDescription } from '../src/server/domain/sanitize.ts';
 
 const dish = (over = {}) => ({ name: 'Veg Dum Biryani', veg_type: 'veg' as const, jain_friendly: false, allergens: ['tree_nut'], ...over });
@@ -134,5 +135,13 @@ describe('settings', () => {
   it('treats a placeholder key as no key', () => {
     expect(providersFromEnv({ GEMINI_API_KEY: 'none' })).toEqual([]);
     expect(providersFromEnv({ GEMINI_API_KEY: ' a-long-enough-key ' })[0]).toMatchObject({ name: 'gemini', key: 'a-long-enough-key' });
+  });
+});
+
+describe('photos', () => {
+  it('has one for every dish in the dataset, and prefers the longer name', () => {
+    const names = new Set((JSON.parse(readFileSync('data/dishes.json', 'utf8')) as { name: string }[]).map((d) => d.name.replace(/ \(.*/, '')));
+    expect([...names].filter((n) => !PHOTOS[n])).toEqual([]);
+    expect(photo('Mysore Masala Dosa (Large)', 'dosa', 250)).toContain('Mysore');
   });
 });
