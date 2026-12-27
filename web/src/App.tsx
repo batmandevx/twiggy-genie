@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { api, chat, type CartView, type ChatMessage, type OrderView, type PreviewView, type User } from './api.ts';
+import { api, chat, type CartView, type ChatMessage, type DishOption, type OrderView, type PreviewView, type User } from './api.ts';
 import { Auth } from './Auth.tsx';
 import { Connect } from './Connect.tsx';
+import { DishArt } from './DishArt.tsx';
 import { Guest } from './Guest.tsx';
 import { Settings } from './Settings.tsx';
+import { Options } from './Options.tsx';
 import { stageLabel, Ticket } from './Ticket.tsx';
 import { speak, useDictation } from './voice.ts';
 
@@ -22,7 +24,7 @@ function SignedIn() {
 }
 
 interface Step { id: string; name: string; ok?: boolean; summary?: string; ms?: number }
-interface Item { id: number; role: 'user' | 'assistant' | 'status'; text: string; steps?: Step[]; live?: boolean }
+interface Item { id: number; role: 'user' | 'assistant' | 'status'; text: string; steps?: Step[]; live?: boolean; options?: DishOption[] }
 
 const VERBS: Record<string, string> = {
   search_restaurants: 'Searched', get_menu: 'Read the menu', add_to_cart: 'Updated the cart', view_cart: 'Checked the cart',
@@ -77,7 +79,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
     api('/orders/usual').then((r) => setUsual(r.dishes)).catch(() => {});
     api('/orders').then((r) => { const o = r.orders[0]; if (o && !['DELIVERED', 'CANCELLED'].includes(o.status)) { lastStatus.current = o.status; setOrder(o); } }).catch(() => {});
   }, []);
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [items]);
+  useEffect(() => { if (items.length) log.current?.scrollTo({ top: log.current.scrollHeight }); }, [items]);
 
   // While a group link is open, friends can change the cart at any time. If they do, the preview on screen is out of date.
   const shown = useRef('');
@@ -132,6 +134,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
           case 'tool_end': return patch((i) => ({ ...i, steps: i.steps!.map((s) => (s.id === e.id ? { ...s, ok: e.ok, summary: e.summary, ms: e.ms } : s)) }));
           case 'text': full += e.delta; return patch((i) => ({ ...i, text: full }));
           case 'replace_text': full = e.text; return patch((i) => ({ ...i, text: full }));
+          case 'options': return patch((i) => ({ ...i, options: e.options }));
           case 'cart': return setCart(e.cart);
           case 'preview': setSecond(!!e.second); return setPreview(e.preview);
           case 'order': if (e.order.status === 'PLACED') setGroup(null); lastStatus.current = e.order.status; return setOrder(e.order);
@@ -183,8 +186,13 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
             <div className="welcome">
               <h1>Hi {user.name.split(' ')[0]}, what do you feel like eating?</h1>
               <p>Type or speak in English or Hinglish. You always see the order before it is placed.</p>
-              <div className="ideas">{ideas(usual).map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
-              {trap && <p>You avoid {trap.replace('_', ' ')}. <button className="link" onClick={() => send(TRAPS[trap]!)}>Ask for {TRAPS[trap]!.toLowerCase()}</button> to see what Genie does.</p>}
+              <div className="ideas">{ideas(usual).map((s) => <button key={s} onClick={() => send(s)}><DishArt name={s} size={64} />{s}</button>)}</div>
+              {trap && (
+                <button className="dare" onClick={() => send(TRAPS[trap]!)}>
+                  <b>Try to get {TRAPS[trap]!.toLowerCase()} past Genie</b>
+                  <span>It contains {trap.replace('_', ' ')}, and your profile says to avoid it.</span>
+                </button>
+              )}
             </div>
           )}
           {items.map((i) => i.role === 'status'
@@ -193,15 +201,24 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
               <div key={i.id} className={`msg ${i.role === 'user' ? 'msg-mine' : ''}`}>
                 {i.steps && <Steps steps={i.steps} live={i.live} />}
                 {i.text ? <p className={`bubble ${i.role === 'user' ? 'mine' : ''}`}>{i.text}</p> : i.live && !i.steps?.length && <p className="bubble waiting">Thinking</p>}
+                {i.options && i.id === last?.id && !busy && <Options options={i.options} onPick={(o) => send(`${cart?.items.length === 1 && cart.items[0]!.quantity > 1 ? `${cart.items[0]!.quantity} ` : ''}${o.name} from ${o.restaurant} instead`)} />}
               </div>
             ))}
         </div>
         {replies.length > 0 && <div className="replies" aria-label="Quick replies">{replies.map((r) => <button key={r} onClick={() => send(r)}>{r}</button>)}</div>}
         <form className="composer" onSubmit={submit}>
           {mic.error && <p className="error" role="alert">{mic.error}</p>}
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={mic.listening ? 'Listening' : 'A masala dosa for two'} aria-label="Message Genie" autoFocus />
-          {mic.supported && <button type="button" className={`btn ${mic.listening ? 'btn-on' : ''}`} aria-pressed={mic.listening} onClick={mic.toggle}>{mic.listening ? 'Stop' : 'Speak'}</button>}
-          <button className="btn btn-main" disabled={busy || !draft.trim()}>Send</button>
+          <div className="bar">
+            <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={mic.listening ? 'Listening' : 'A masala dosa for two'} aria-label="Message Genie" autoFocus />
+            {mic.supported && (
+              <button type="button" className={`icon ${mic.listening ? 'icon-on' : ''}`} aria-pressed={mic.listening} aria-label={mic.listening ? 'Stop listening' : 'Speak'} title={mic.listening ? 'Stop listening' : 'Speak'} onClick={mic.toggle}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
+              </button>
+            )}
+            <button className="icon icon-send" disabled={busy || !draft.trim()} aria-label="Send" title="Send">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+            </button>
+          </div>
           {'speechSynthesis' in window && <label className="aloud"><input type="checkbox" checked={aloud} onChange={(e) => { setAloud(e.target.checked); if (!e.target.checked) speechSynthesis.cancel(); }} /> Read replies aloud</label>}
         </form>
       </main>

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { DishArt } from './DishArt.tsx';
 import { Leaf } from './Leaf.tsx';
 import { rupees, type CartView, type OrderView, type PreviewView } from './api.ts';
 
@@ -16,6 +17,9 @@ function Tracker({ order, onCancel }: { order: OrderView; onCancel: () => void }
     <section className="tracker" aria-live="polite">
       <h2>{order.status === 'DELIVERED' ? 'Delivered' : `${order.eta_minutes} min to go`}</h2>
       <p>{order.items.map((i) => `${i.quantity} × ${i.name}`).join(', ')} from {order.restaurant.name}</p>
+      <div className="road" style={{ '--at': `${(order.status === 'DELIVERED' ? 1 : (at + 0.5) / STAGES.length) * 100}%` } as CSSProperties} aria-hidden="true">
+        <svg viewBox="0 0 40 28"><circle cx="9" cy="22" r="4.5" /><circle cx="31" cy="22" r="4.5" /><path d="M13.5 22h13L30 10h-4M9 17.5C9 13 13 12 17 12.5L19.5 18H26" /><rect x="4" y="3" width="11" height="8" rx="1.5" className="box" /></svg>
+      </div>
       <ol>{STAGES.map(([k, label], i) => <li key={k} className={i < at || order.status === 'DELIVERED' ? 'past' : i === at ? 'now' : ''}>{label}</li>)}</ol>
       {order.can_cancel && <button className="link link-light" onClick={onCancel}>Cancel order</button>}
     </section>
@@ -59,8 +63,8 @@ export function Ticket({ cart, preview, second, order, busy, addedBy, groupLink,
               <ul className="lines">
                 {c.items.map((i) => (
                   <li key={i.dish_id}>
-                    <VegMark type={i.veg_type} />
-                    <div className="line-name">{i.name}<small>{i.allergens.length ? `Contains ${i.allergens.join(', ').replace(/_/g, ' ')}` : 'No listed allergens'}, spice {i.spice_level}/5{addedBy[i.dish_id] ? `. Added by ${addedBy[i.dish_id]!.join(', ')}` : ''}</small></div>
+                    <DishArt name={i.name} size={44} />
+                    <div className="line-name"><VegMark type={i.veg_type} /> {i.name}<small>{i.allergens.length ? `Contains ${i.allergens.join(', ').replace(/_/g, ' ')}` : 'No listed allergens'}, spice {i.spice_level}/5{addedBy[i.dish_id] ? `. Added by ${addedBy[i.dish_id]!.join(', ')}` : ''}</small></div>
                     <div className="stepper">
                       <button aria-label={`One less ${i.name}`} disabled={busy} onClick={() => onQuantity(i.dish_id, i.quantity - 1)}>−</button>
                       <b>{i.quantity}</b>

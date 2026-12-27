@@ -1,9 +1,9 @@
 import type { CartView } from '../../src/server/domain/cart.ts';
 import type { OrderView } from '../../src/server/domain/orders.ts';
-import type { ChatMessage, GenieEvent, PreviewView } from '../../src/server/agent/types.ts';
+import type { ChatMessage, DishOption, GenieEvent, PreviewView } from '../../src/server/agent/types.ts';
 import type { User } from '../../src/server/domain/users.ts';
 
-export type { CartView, ChatMessage, GenieEvent, OrderView, PreviewView, User };
+export type { CartView, ChatMessage, DishOption, GenieEvent, OrderView, PreviewView, User };
 export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
