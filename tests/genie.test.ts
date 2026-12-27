@@ -125,6 +125,23 @@ describe('Genie rules planner', () => {
     expect(await u.orders()).toHaveLength(0);
     expect((await u.chat('yes')).reply).toMatch(/^Ordered/);
   });
+  it('forgets "no dosa" when dosa is asked for, but never an allergy', async () => {
+    const u = await evalUser(app, { diet: 'veg', allergens: ['peanut'] });
+    script(...Array(12).fill({ status: 500 }));
+    expect((await u.chat('no dosa, get me idli')).reply).toMatch(/Idli/);
+    expect((await u.chat('ok fine, masala dosa')).reply).toMatch(/Masala Dosa.*Shall I place it/);
+    expect((await u.chat('bhel puri')).reply).toMatch(/contains peanut/);
+  });
+  it('swaps the priciest dish for a cheaper one that is not already in the cart', async () => {
+    const u = await evalUser(app);
+    script(...Array(12).fill({ status: 500 }));
+    await u.chat('masala dosa');
+    await u.chat('add idli too');
+    await u.chat('add medu vada');
+    const { reply } = await u.chat('anything cheaper?');
+    expect(reply).toMatch(/Swapped Idli Sambar \(₹\d+\) for /);
+    expect(reply).not.toMatch(/2 ×/);
+  });
   it('remembers the usual', async () => {
     const u = await evalUser(app);
     script({ status: 429 }, { status: 429 }, { status: 429 });

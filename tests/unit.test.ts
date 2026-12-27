@@ -76,6 +76,15 @@ describe('parser', () => {
   it.each([['half a dozen idlis', 6], ['a couple of kathi rolls', 2], ['a dozen idlis', 12]])('"%s" is %i', (s, q) => expect(parse(s).quantity).toBe(q));
   it('counts "me and two friends" as three', () => expect(parse('me and two friends want kathi rolls').quantity).toBe(3));
   it('reads "one less" as an edit', () => expect(parse('one less please').edit).toMatchObject({ kind: 'fewer', quantity: 1 }));
+  it.each(['my grandmother does not eat anything too spicy', 'i cant handle spicy food', 'she avoids spicy food', 'dont make it too spicy', 'nothing too spicy please'])('"%s" asks for mild food', (s) => expect(parse(s)).toMatchObject({ spicy: false, lessSpicy: true }));
+  it.each(['not oily, but spicy', 'something spicy without peanuts', 'i do not want dessert, get me something spicy'])('"%s" still wants spicy food', (s) => expect(parse(s)).toMatchObject({ spicy: true }));
+  it.each([['anything but dosa please', ['dosa'], []], ['no chicken today, biryani chahiye', ['chicken'], ['biryani']], ['not in the mood for dessert, get me noodles', ['dessert'], ['noodles']], ['paneer nahi, dosa', ['paneer'], ['dosa']], ['i dont want idli or vada', ['idli', 'vada'], []]] as const)('"%s" rules out the food it names', (s, no, yes) => {
+    const p = parse(s);
+    expect(p.notWanted).toEqual(no);
+    expect(p.terms).toEqual(yes);
+  });
+  it.each(['no, idli please', 'why not dosa', 'masala dosa no peanuts'])('"%s" still asks for the food', (s) => { expect(parse(s).notWanted).toEqual([]); expect(parse(s).terms.length).toBeGreaterThan(0); });
+  it('hears "zyada teekha nahi" as mild', () => expect(parse('kuch khana chahiye, zyada teekha nahi')).toMatchObject({ spicy: false, lessSpicy: true }));
   it('hears "go easy on the chilli" as milder', () => expect(parse('dal makhani, go easy on the chilli')).toMatchObject({ terms: ['dal', 'makhani'], lessSpicy: true, spicy: false }));
   it.each(['dosa', 'pizza', 'something spicy', 'jain food', 'under 200', 'no dairy please'])('"%s" is enough to act on', (s) => expect(parse(s).vague).toBe(false));
   it('separates edits', () => {

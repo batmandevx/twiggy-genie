@@ -177,6 +177,30 @@ describe('confirmation', () => {
   });
 });
 
+describe('browse', () => {
+  const browse = async (profile: Record<string, unknown>) => {
+    const u = await evalUser(app, profile);
+    const r = await fetch(`${app.url}/api/browse`, { headers: { Authorization: `Bearer ${u.token}` } });
+    return (await r.json()) as { places: { id: string; is_open: boolean; suits: number; total: number; dishes: { name: string }[] }[] };
+  };
+  it('lists every restaurant in the city, open ones first, with only dishes that suit the user', async () => {
+    const { places } = await browse({ diet: 'veg', allergens: ['peanut'] });
+    expect(places).toHaveLength(20);
+    expect(places.at(-1)!.is_open).toBe(false);
+    const names = places.flatMap((p) => p.dishes.map((d) => d.name));
+    expect(names).toContain('Masala Dosa');
+    expect(names.filter((n) => /bhel|chikki|chicken|egg|mutton|prawn/i.test(n))).toEqual([]);
+  });
+  it('counts the dishes left out', async () => {
+    const [all, strict] = await Promise.all([browse({}), browse({ diet: 'jain', allergens: ['dairy'] })]);
+    expect(all.places.every((p) => p.suits === p.total && p.total === 25)).toBe(true);
+    expect(strict.places.some((p) => p.suits < p.total)).toBe(true);
+  });
+  it('is private to a signed-in user', async () => {
+    expect((await fetch(`${app.url}/api/browse`)).status).toBe(401);
+  });
+});
+
 describe('orders', () => {
   const order = async () => {
     const u = await evalUser(app);
