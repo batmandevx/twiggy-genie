@@ -11,7 +11,7 @@ import { seed } from './seed.ts';
 
 /** Boots everything. Tests and evals call this with an in-memory database and port 0. */
 export async function startServer(opts: { port: number; url?: string; dir?: string; brains?: Brain[]; host?: string }) {
-  const db = await openDb({ url: opts.url, dir: opts.dir });
+  const db = await openDb({ url: opts.url, dir: opts.dir, fallback: opts.url === undefined && config.production });
   await seed(db);
   const genieOpts = { db, mcpUrl: '', brains: opts.brains ?? providersFromEnv().map(llmBrain) };
   const genie = new Genie(genieOpts);
