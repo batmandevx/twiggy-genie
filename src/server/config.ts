@@ -8,9 +8,9 @@ const num = (v: string | undefined, fallback: number) => (v && Number.isFinite(N
 export const config = {
   port: num(env.PORT, 8787),
   production: env.NODE_ENV === 'production',
-  databaseUrl: env.DATABASE_URL || '',
+  databaseUrl: env.DATABASE_URL || env.POSTGRES_URL || '',
   /** Address users and OAuth clients see. Render provides it; set PUBLIC_URL elsewhere. */
-  publicUrl: (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || '').replace(/\/$/, ''),
+  publicUrl: (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/$/, ''),
   pgliteDir: env.PGLITE_DIR ?? '.data/pg',
 
   /** Orders above this always need a second, separate confirmation. */

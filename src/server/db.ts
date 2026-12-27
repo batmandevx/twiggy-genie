@@ -1,5 +1,4 @@
 import { mkdirSync, readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 import { config } from './config.ts';
 
@@ -44,7 +43,9 @@ function hosted(url: string): Db {
   };
 }
 
-function embedded(dir: string): Db {
+async function embedded(dir: string): Promise<Db> {
+  // Loaded only when used: it is 20 MB of WebAssembly that a hosted deployment never needs.
+  const { PGlite } = await import('@electric-sql/pglite');
   if (dir) mkdirSync(dir, { recursive: true });
   const lite = dir ? new PGlite(dir) : new PGlite();
   return {
@@ -70,11 +71,11 @@ async function reachable(db: Db, tries: number): Promise<boolean> {
  */
 export async function openDb(opts: { url?: string; dir?: string; fallback?: boolean } = {}): Promise<Db> {
   const url = opts.url ?? config.databaseUrl;
-  let db = url ? hosted(url) : embedded(opts.dir ?? config.pgliteDir);
+  let db = url ? hosted(url) : await embedded(opts.dir ?? config.pgliteDir);
   if (url && opts.fallback && !(await reachable(db, 5))) {
     console.error('Using embedded Postgres. Data will not survive a restart.');
     await db.close().catch(() => {});
-    db = embedded(opts.dir ?? config.pgliteDir);
+    db = await embedded(opts.dir ?? config.pgliteDir);
   }
   const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '');
   for (const stmt of schema.split(';').map((s) => s.trim()).filter(Boolean)) await db.query(stmt);

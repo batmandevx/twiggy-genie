@@ -18,7 +18,8 @@ export async function seed(db: Db): Promise<void> {
       `INSERT INTO restaurants (id,name,city,cuisine,description_raw,description,description_flagged,lat,lng,rating,open_hours,is_open,price_band)
        SELECT id,name,city,cuisine,description_raw,description,description_flagged,lat,lng,rating,open_hours,is_open,price_band
        FROM jsonb_to_recordset($1::jsonb) AS x(id text,name text,city text,cuisine text,description_raw text,description text,
-         description_flagged boolean,lat float8,lng float8,rating real,open_hours text,is_open boolean,price_band int)`,
+         description_flagged boolean,lat float8,lng float8,rating real,open_hours text,is_open boolean,price_band int)
+       ON CONFLICT DO NOTHING`,
       [JSON.stringify(restaurants)],
     );
     await sql.query(
@@ -26,7 +27,8 @@ export async function seed(db: Db): Promise<void> {
        SELECT id,restaurant_id,name,veg_type,jain_friendly,spice_level,
          ARRAY(SELECT jsonb_array_elements_text(allergens)),price,prep_minutes,rating
        FROM jsonb_to_recordset($1::jsonb) AS x(id text,restaurant_id text,name text,veg_type text,jain_friendly boolean,
-         spice_level int,allergens jsonb,price int,prep_minutes int,rating real)`,
+         spice_level int,allergens jsonb,price int,prep_minutes int,rating real)
+       ON CONFLICT DO NOTHING`,
       [JSON.stringify(dishes)],
     );
   });

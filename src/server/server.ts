@@ -23,7 +23,7 @@ export async function startServer(opts: { port: number; url?: string; dir?: stri
   handler = createApp(db, genie, config.publicUrl || `http://localhost:${port}`); // needs the port when it is picked at random
   const stopSimulator = startSimulator(db);
   return {
-    db, port, genie, url: `http://127.0.0.1:${port}`,
+    db, port, genie, handler, url: `http://127.0.0.1:${port}`,
     async close() {
       stopSimulator();
       server.closeAllConnections();
