@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "concurrently -k -n api,web \"tsx watch src/server/index.ts\" \"vite\"",
     "build": "tsc --noEmit && vite build",
-    "start": "tsx src/server/index.ts",
+    "start": "node --import tsx src/server/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "tsx evals/run.ts",

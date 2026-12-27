@@ -24,7 +24,7 @@ With no `DATABASE_URL` it uses an embedded Postgres in `.data/`. With no LLM key
 
 | Command | What it does |
 |---|---|
-| `npm test` | 94 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
+| `npm test` | 96 tests on an in-memory Postgres. Set `TEST_DATABASE_URL` to run them on a real server |
 | `npm run eval` | All 40 intents plus 10 extra cases, end to end |
 | `npm run smoke -- https://your-app` | Checks a deployment from outside, using only the public contract |
 
@@ -112,9 +112,12 @@ The first full run scored 37/40 and 8/10, with one violation.
 
 ## Deploy
 
-**Render and Neon, both free:** create a Neon database, then in Render choose New > Blueprint and pick this repo. `render.yaml` asks for `DATABASE_URL` and the LLM keys. The schema and data load on first start. Then run `npm run smoke -- https://your-app`.
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/batmandevx/twiggy-genie). The blueprint creates the web service and a free Postgres, and asks for one value, `GEMINI_API_KEY`. Enter `none` to run on the rules planner. The schema and data load on first start. Then run `npm run smoke -- https://your-app`.
 
-Use Neon rather than the embedded database there, because Render's free disk is wiped on every restart. The free plan also sleeps when idle, so the first request takes a while. Open the app before a demo.
+Two limits of the free plans, and what the app does about them:
+
+- **The database expires after 30 days.** If it cannot be reached at startup, the app switches to its embedded Postgres and keeps working. Accounts and orders are then lost on restart. `/healthz` shows which storage is in use. To avoid this, point `DATABASE_URL` at a Neon database.
+- **The service sleeps when idle**, and waking takes about a minute. `.github/workflows/keepalive.yml` calls it every 10 minutes.
 
 Any Docker host works: `docker build -t twiggy . && docker run -p 8787:8787 --env-file .env twiggy`.
 
