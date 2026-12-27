@@ -71,7 +71,7 @@ function context(t: Turn, cart: unknown): string {
   const s = t.state;
   const facts = {
     user: { name, diet: profile.diet, allergens: profile.allergens, usual_budget: profile.budget, city: profile.city },
-    limits_from_this_chat: { max_total: s.maxTotal, stricter_diet: s.diet, also_avoid: s.avoid },
+    limits_from_this_chat: { max_total: s.maxTotal, stricter_diet: s.diet, also_avoid: s.avoid, not_in_the_mood_for: s.notWanted ?? [] },
     time_in_india: new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', weekday: 'long' }),
     cart,
     dishes_seen_recently: s.seen,

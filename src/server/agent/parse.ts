@@ -44,6 +44,13 @@ const AVOID = [
   new RegExp(`\\b(${ALLERGEN_WORD})[ -]?(?:free|allergy|allergic|intoleran\\w+|se allergy|nahi|mat)\\b`, 'g'),
 ];
 
+const NOT_SPICY = /\b(?:not|dont|doesnt|didnt|cant|cannot|wont|shouldnt|never|avoids?|hates?|dislikes?|without)(?: (?:make|it|get|give|me|eat|eating|like|want|have|having|take|handle|tolerate|be|anything|any|something|too|very|so|really|much|that|food|dishes|stuff|to))* (?:spicy|spice|spices|hot|fiery|chilli|chili|teekha|tikha|mirchi)\b(?: food| dishes| stuff)?|\b(?:zyada |jyada |bahut |itna )?(?:spicy|hot|mirchi|chilli) (?:nahi|nahin|mat)\b/g;
+const NAMED_FOOD = `(?:${[...FOOD].join('|')})(?:e?s)?`;
+/** "No chicken today", "anything but dosa", "biryani nahi". The food named here is unwanted, so it must never become the search. */
+const NOT_WANTED = [
+  new RegExp(`(?<!\\bwhy )\\b(?:anything but|anything except|everything but|except(?: for)?|other than|no|no more|not|without|avoid|sick of|tired of|bored of|fed up of|hates?|dislikes?|(?:not|dont feel) in the mood for|(?:dont|doesnt|didnt|cant|cannot|wont|not) (?:really )?(?:want|like|eat|have|feel like|need))(?: (?:any|a|an|the|more|another|to eat|eating))* (${NAMED_FOOD}(?:(?: |, | or | and )${NAMED_FOOD})*)\\b`, 'g'),
+  new RegExp(`\\b(${NAMED_FOOD}(?: ${NAMED_FOOD})*) (?:nahi|nahin|mat|ke alawa|chhod ?kar)\\b`, 'g'),
+];
 const LESS = /\b(less|not (?:so|too|that)|nothing(?= (?:too )?(?:spicy|hot|teekha))(?: too)?|kam|milder|mild|lighter)\s*(spicy|hot|teekha|tikha|spice)?\b/;
 const HINGLISH = /\b(kuch|mujhe|chahiye|chaiye|teekha|tikha|meetha|khana|bhook|bhukh|karo|kar do|hatao|aur|nahi|haan|bhai|yaar|mangao|mangwa|wala|wali|mein|ke andar|se kam|jaldi|sasta|kya|hai|bina|accha|acha)\b/i;
 
@@ -58,7 +65,7 @@ const STOP = new Set(
    'spicy hot fiery mild milder light lighter heavy veg vegetarian nonveg non jain eggetarian vegan friendly free only pure allergic allergy diet add added also another extra make making made put remove delete drop swap replace change switch ' +
    'cart basket checkout track status where cancel usual same again last previous one two three four five six seven eight nine ten dozen people person persons plate plates portion portions serving servings office team family friends friend ' +
    'just about around maybe let lets see show what whats which who how much many hungry starving surprise pick choose decide restaurant restaurants place places near nearby open menu ' +
-   'kuch mujhe chahiye chaiye khana bhook bhukh lagi hai karo kar do de hatao aur nahi haan bhai yaar mangao mangwa wala wali mein ke ki ka andar se kam kya bina accha acha sa ek teen char paanch mat ho ji liye kaam dikhao bhi khila khilao bhej bhejo lao dijiye wale abhi jaldi find looking look search bring send know anyway actually instead town city party guests right confirm confirmation ask asking lose rid keep forget scrap never mind bucks buck tak chalega chalegi milega milegi jayega jaisa').split(' '),
+   'kuch mujhe chahiye chaiye khana bhook bhukh lagi hai karo kar do de hatao aur nahi haan bhai yaar mangao mangwa wala wali mein ke ki ka andar se kam kya bina accha acha sa ek teen char paanch mat ho ji liye kaam dikhao bhi khila khilao bhej bhejo lao dijiye wale abhi jaldi find looking look search bring send know anyway actually instead town city party guests right confirm confirmation ask asking lose rid keep forget scrap never mind bucks buck spend spending rather than tuesday yesterday mood stuff wait today tak chalega chalegi milega milegi jayega jaisa').split(' '),
 );
 
 const HUNDREDS: Record<string, number> = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, saat: 7, aath: 8, nau: 9, dedh: 1.5, dhai: 2.5 };
@@ -67,6 +74,7 @@ const AMOUNT = new RegExp(`\\b(?:(${Object.keys(HUNDREDS).join('|')}|\\d{1,2}(?:
 /** "two hundred and fifty", "dhai sau", "2 thousand" become digits, so a limit in words is never read as a quantity. */
 export const digits = (s: string) =>
   s.replace(AMOUNT, (_m, n: string, unit: string, tens?: string) => String((HUNDREDS[n] ?? Number(n)) * (unit === 'hundred' || unit === 'sau' ? 100 : 1000) + (tens ? TENS[tens]! : 0)))
+    .replace(new RegExp(`\\b(one|two|three|four|five|six|seven|eight|nine) (${Object.keys(TENS).slice(0, 8).join('|')})\\b`, 'g'), (_m, a: string, b: string) => String(HUNDREDS[a]! * 100 + TENS[b]!))
     .replace(/\bhalf a dozen\b/g, '6').replace(/\b(?:a )?couple(?: of)?\b/g, '2');
 
 /** "me and two friends" is three plates. */
@@ -91,6 +99,8 @@ export interface Parsed {
   fast: boolean;
   diet?: Diet;
   avoid: string[];
+  /** Dishes or ingredients the user is not in the mood for. A wish, not an allergy, so asking for one later lifts it. */
+  notWanted: string[];
   additive: boolean;
   /** "Forget that, I want X": permission to drop what is in the cart. */
   startOver: boolean;
@@ -119,6 +129,10 @@ export function parse(text: string): Parsed {
       return ' ';
     });
   }
+  // "She does not eat anything too spicy" asks for mild food. Only small words may sit between, so "not oily, but spicy" is left alone.
+  rest = rest.replace(NOT_SPICY, 'less spicy');
+  const notWanted: string[] = [];
+  for (const re of NOT_WANTED) rest = rest.replace(re, (_m, food: string) => { notWanted.push(...foodTerms(food)); return ' '; });
   let diet: Diet | undefined;
   const mentionsMeat = /\b(non[ -]?veg\w*|chicken|mutton|fish|prawns?|crab)\b/.test(rest);
   if (/\bjain\b/.test(rest)) diet = 'jain';
@@ -141,7 +155,7 @@ export function parse(text: string): Parsed {
   if (restaurant) rest = rest.replace(restaurant, ' ');
 
   const p: Parsed = {
-    text, hinglish, terms: [], unknown: [], restaurant, avoid: normaliseAllergens(avoid), diet, perItem,
+    text, hinglish, terms: [], unknown: [], restaurant, avoid: normaliseAllergens(avoid), notWanted: [...new Set(notWanted)], diet, perItem,
     maxTotal: cap ? Number(cap.slice(1).find(Boolean)) : undefined,
     dropLimit: /\b(ignore|forget|drop|no|remove|exceed|go over|over|above)\b.{0,12}\b(budget|limit)\b/.test(rest) && !cap,
     maxEta: eta ? Number(eta[1]) : undefined,
@@ -151,7 +165,7 @@ export function parse(text: string): Parsed {
     cheap: /\b(cheap|cheaper|cheapest)\b/.test(rest),
     fast: /\b(fast|faster|fastest|quick|quickly|asap)\b/.test(rest),
     additive: /\b(add|also|along with|aur|extra)\b/.test(rest),
-    startOver: /\b(forget (that|it|about)|scrap (that|it)|never ?mind|instead|start over|rehne do)\b/.test(rest),
+    startOver: /\b(forget (that|it|about)|scrap (that|it)|never ?mind|instead|start over|rehne do|not that one|no wait|wait no)\b|\bnot (?:that|this|it)(?=,|\.|$)/.test(rest),
     limitOnly: false,
     vague: false,
   };
@@ -190,9 +204,9 @@ export function parse(text: string): Parsed {
     else if (!p.terms.length && /^(hi+|hello|hey|namaste|yo|help|what can you do|good (morning|evening|afternoon))\b/.test(rest) && words(rest).length <= 5) p.command = 'greet';
   }
 
-  const selector = p.terms.length || p.unknown.length || p.restaurant || p.spicy || p.lessSpicy || p.light || p.cheap || p.fast || p.diet || p.avoid.length || p.maxTotal || p.maxEta;
+  const selector = p.terms.length || p.unknown.length || p.restaurant || p.spicy || p.lessSpicy || p.light || p.cheap || p.fast || p.diet || p.avoid.length || p.notWanted.length || p.maxTotal || p.maxEta;
   // "Mutton biryani for a party": once a dish is known, other words are talk, not part of its name.
-  if (p.terms.length || p.spicy || p.lessSpicy || p.light || p.cheap || p.fast || p.maxEta || p.maxTotal || p.avoid.length) p.unknown = [];
+  if (p.terms.length || p.spicy || p.lessSpicy || p.light || p.cheap || p.fast || p.maxEta || p.maxTotal || p.avoid.length || p.notWanted.length) p.unknown = [];
   p.limitOnly = !!(p.maxTotal || p.maxEta) && !p.terms.length && !p.unknown.length && !p.spicy && !p.light && !p.edit && !p.command &&
     !/\b(something|anything|some|want|order|get|find|hungry|kuch|chahiye|khana|food|lunch|dinner|snack)\b/.test(rest);
   p.vague = !p.command && !p.edit && !selector;

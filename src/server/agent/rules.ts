@@ -51,6 +51,16 @@ class Planner {
       case 'checkout': return this.preview();
       case 'usual': return this.usual();
     }
+    if (p.notWanted.length && !p.edit) {
+      // "No dosa, get me idli" with a dosa in the cart: the dosa goes.
+      const gone = ((await this.cart())?.items ?? []).filter((i) => p.notWanted.some((w) => i.name.toLowerCase().includes(w)));
+      for (const i of gone) await this.t.call('add_to_cart', { dish_id: i.dish_id, quantity: 0, mode: 'set' });
+      if (gone.length && !p.terms.length) {
+        const left = await this.cart();
+        const what = list(gone.map((i) => i.name));
+        return left?.items.length ? this.preview(`Removed ${what}.`) : this.say(`Removed ${what}. What would you like instead?`, `${what} hata diya. Ab kya chahiye?`);
+      }
+    }
     if (p.edit) return this.edit();
     if (p.limitOnly && (await this.cart())?.items.length) return this.fitCart();
     return this.food(p);
@@ -127,10 +137,10 @@ class Planner {
     }
     if (r.ok) return this.preview(lead);
     if (r.error.code === 'CART_RESTAURANT_CONFLICT') {
-      const { cart_restaurant, new_restaurant } = r.error.details;
+      const { cart_restaurant, new_restaurant, dish } = r.error.details;
       return this.ask({ kind: 'replace', dish_id, quantity },
-        `Your cart already has food from ${cart_restaurant}, and one order comes from one restaurant. Should I empty it and start with ${new_restaurant}?`,
-        `Cart mein ${cart_restaurant} ka khana hai. Use hata kar ${new_restaurant} se order karoon?`);
+        `I found ${dish.name} at ${new_restaurant} for ${rs(dish.price)}, but your cart has food from ${cart_restaurant} and one order comes from one restaurant. Should I empty the cart and start with this?`,
+        `Cart mein ${cart_restaurant} ka khana hai. Use hata kar ${new_restaurant} se ${dish.name} (${rs(dish.price)}) order karoon?`);
     }
     this.say(r.error.message);
   }
@@ -266,7 +276,10 @@ class Planner {
       if (e.kind === 'swap') return this.food(parse(e.want ?? this.p.text));
       return this.say('Your cart is empty. Which dish do you want?', 'Cart khali hai. Kaunsi dish chahiye?');
     }
-    const matching = e.target.length ? cart.items.filter((i) => e.target.some((w) => i.name.toLowerCase().includes(w))) : cart.items.slice(-1);
+    // "Anything cheaper?" is about the priciest dish and "less spicy" about the hottest, not whichever was added last.
+    const wish = e.kind === 'swap' && !e.target.length ? parse(e.want!) : null;
+    const most = (n: (i: CartView['items'][number]) => number) => [cart.items.reduce((a, b) => (n(b) >= n(a) ? b : a))];
+    const matching = wish?.cheap ? most((i) => i.unit_price) : wish?.lessSpicy ? most((i) => i.spice_level) : e.target.length ? cart.items.filter((i) => e.target.some((w) => i.name.toLowerCase().includes(w))) : cart.items.slice(-1);
     if (!matching.length) return this.say(`I do not see ${e.target.join(' ')} in your cart. It has ${list(cart.items.map((i) => i.name))}. Which one should I change?`);
     if (matching.length > 1) return this.say(`Which one do you mean: ${list(matching.map((i) => i.name)).replace(' and ', ' or ')}?`);
     const item = matching[0]!;
@@ -283,17 +296,22 @@ class Planner {
     const w = parse(want);
     const menu = await this.t.call('get_menu', { restaurant_id: cart.restaurant!.id });
     if (!menu.ok) return this.say(menu.error.message);
-    const others = this.menuHits(menu.data, { ...w, lessSpicy: false, quantity: item.quantity }).filter((h) => h.name.replace(/ \(.*/, '') !== item.name.replace(/ \(.*/, ''));
+    const hits = this.menuHits(menu.data, { ...w, lessSpicy: false, quantity: item.quantity });
+    const plain = (name: string) => name.replace(/ \(.*/, '');
+    // Offer something new: not the same dish in another size, nor (unless named) one already in the cart.
+    const taken = w.terms.length ? [plain(item.name)] : cart.items.map((i) => plain(i.name));
+    const others = hits.filter((h) => !taken.includes(plain(h.name)));
     const eta = cart.eta_minutes;
     const fits = others.filter((h) => (!w.lessSpicy || h.spice_level < item.spice_level) && (!w.cheap || h.price < item.unit_price) && (!w.fast || h.eta_minutes < eta));
     const next = this.best(fits, w, true);
     if (!next) {
-      return this.say(`${cart.restaurant!.name} has nothing ${w.lessSpicy ? 'milder ' : w.cheap ? 'cheaper ' : ''}that suits you, so I left ${item.name} in the cart. Should I look at other restaurants?`);
+      return this.say(`${cart.restaurant!.name} has nothing ${w.lessSpicy ? 'milder ' : w.cheap ? 'cheaper ' : w.fast ? 'quicker ' : ''}that suits you, so I left ${item.name} in the cart. Should I look at other restaurants?`);
     }
     const added = await this.t.call('add_to_cart', { dish_id: next.id, quantity: item.quantity }); // add first, so a refusal leaves the cart as it was
     if (!added.ok) return this.say(added.error.message);
     await this.t.call('add_to_cart', { dish_id: item.dish_id, quantity: 0, mode: 'set' });
-    return this.preview(`Swapped ${item.name} (spice ${item.spice_level}/5) for ${next.name} (spice ${next.spice_level}/5).`);
+    const why = (d: { price: number; spice_level: number }) => (w.cheap ? `₹${d.price}` : `spice ${d.spice_level}/5`);
+    return this.preview(`Swapped ${item.name} (${why({ ...item, price: item.unit_price })}) for ${next.name} (${why(next)}).`);
   }
 }
 

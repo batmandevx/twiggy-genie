@@ -70,6 +70,8 @@ export class Genie {
     if (parsed.diet) state.diet = parsed.diet;
     state.avoid = [...new Set([...state.avoid, ...parsed.avoid])];
 
+    state.notWanted = [...new Set([...(state.notWanted ?? []), ...parsed.notWanted])].filter((w) => !parsed.terms.includes(w));
+
     const run = async (name: string, args: Record<string, unknown>): Promise<ToolResult> => {
       const id = `t${++calls}`;
       const { confirmation_id: _hidden, ...shown } = args;
@@ -94,12 +96,17 @@ export class Genie {
         if (name === 'cancel_order' && !/cancel|radd/i.test(text)) return refuse('NOT_ASKED', 'The user did not ask to cancel an order in this message.');
         if (['search_restaurants', 'get_menu', 'add_to_cart'].includes(name)) {
           if (state.diet) args.diet = state.diet;
-          if (state.avoid.length) args.avoid_allergens = [...new Set([...((args.avoid_allergens as string[]) ?? []), ...state.avoid])];
+          // The cart remembers what it is told to avoid, which is right for an allergy and wrong for "not today".
+          // So a dislike is applied where dishes are found, and never written to the cart.
+          const no = [...state.avoid, ...(name === 'add_to_cart' ? [] : state.notWanted!)];
+          if (no.length) args.avoid_allergens = [...new Set([...((args.avoid_allergens as string[]) ?? []), ...no])];
         }
         if (name === 'preview_order' && state.maxTotal) args.max_total = Math.min(state.maxTotal, (args.max_total as number) ?? Infinity);
         if (args.replace_cart && !state.replaceAllowed && !parsed.startOver) delete args.replace_cart; // first hit the conflict and ask
 
         const r = await run(name, args);
+        // "Not labelled, checked by name only" is a warning for allergies. A dish someone merely does not fancy needs none.
+        if (r.ok && Array.isArray(r.data.warnings)) r.data.warnings = r.data.warnings.filter((w: string) => !state.notWanted!.some((n) => w.includes(`do not label ${n}.`)));
         if (name === 'add_to_cart' && r.ok) {
           inCart = r.data.items.map((i: any) => i.dish_id);
           turn.changedCart = true;
@@ -154,7 +161,7 @@ export class Genie {
       }
       const o = r.data.order;
       orderId = o.order_id;
-      Object.assign(state, { maxTotal: null, diet: null, avoid: [], replaceAllowed: false });
+      Object.assign(state, { maxTotal: null, diet: null, avoid: [], notWanted: [], replaceAllowed: false });
       emit({ type: 'order', order: o });
       const cart = await run('view_cart', {});
       if (cart.ok) emit({ type: 'cart', cart: cart.data });

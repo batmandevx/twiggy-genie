@@ -46,6 +46,8 @@ export interface ChatState {
   maxTotal: number | null;
   diet: Diet | null;
   avoid: string[];
+  /** Foods the user said no to in this chat. Lifted when they ask for one by name. */
+  notWanted?: string[];
   /** The user has been told that a new restaurant means a new cart. */
   replaceAllowed: boolean;
   /** Dishes from recent searches, so "the second one" still means something next turn. */
