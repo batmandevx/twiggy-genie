@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, type User } from './api.ts';
 import { Leaf } from './Leaf.tsx';
 import { lean, Rise } from './motion.tsx';
@@ -13,10 +13,17 @@ export function Auth({ onUser }: { onUser: (u: User) => void }) {
   const [password, setPassword] = useState('');
   const [profile, setProfile] = useState(draftOf());
   const [error, setError] = useState('');
+  const [step, setStep] = useState<1 | 2>(1);
   const [busy, setBusy] = useState(false);
+
+  // Move screen readers and the keyboard to the new step.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => { if (first.current) first.current = false; else heading.current?.focus(); }, [step]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (mode === 'signup' && step === 1) { setError(''); setStep(2); return; }
     setBusy(true);
     setError('');
     try {
@@ -24,6 +31,7 @@ export function Auth({ onUser }: { onUser: (u: User) => void }) {
       onUser((await api(`/auth/${mode}`, 'POST', body)).user);
     } catch (err: any) {
       setError(err.message);
+      if (/email|password|name/i.test(err.message)) setStep(1); // take them to the field that needs fixing
       setBusy(false);
     }
   };
@@ -51,19 +59,26 @@ export function Auth({ onUser }: { onUser: (u: User) => void }) {
         </div>
       </section>
       <form className="auth-form" onSubmit={submit}>
-        <h2>{mode === 'signup' ? 'Create your account' : 'Log in'}</h2>
-        {mode === 'signup' && <label className="field">Name<input required name="name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>}
-        <label className="field">Email<input required type="email" name="email" spellCheck={false} value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} /></label>
-        <label className="field">Password
-          <input required type="password" name="password" minLength={mode === 'signup' ? 8 : undefined} value={password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} onChange={(e) => setPassword(e.target.value)} />
-          {mode === 'signup' && <span className="hint">At least 8 characters</span>}
-        </label>
-        {mode === 'signup' && <ProfileFields value={profile} onChange={setProfile} />}
+        {mode === 'signup' && <p className="hint">Step {step} of 2</p>}
+        <h2 ref={heading} tabIndex={-1}>{mode === 'login' ? 'Log in' : step === 1 ? 'Create your account' : 'What suits you?'}</h2>
+        {mode === 'login' || step === 1 ? (
+          <>
+            {mode === 'signup' && <label className="field">Name<input required name="name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>}
+            <label className="field">Email<input required type="email" name="email" spellCheck={false} value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} /></label>
+            <label className="field">Password
+              <input required type="password" name="password" minLength={mode === 'signup' ? 8 : undefined} value={password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} onChange={(e) => setPassword(e.target.value)} />
+              {mode === 'signup' && <span className="hint">At least 8 characters</span>}
+            </label>
+          </>
+        ) : <ProfileFields value={profile} onChange={setProfile} />}
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn btn-main" disabled={busy}>{mode === 'signup' ? 'Create account' : 'Log in'}</button>
+        <div className="row">
+          <button className="btn btn-main" disabled={busy}>{mode === 'login' ? 'Log in' : step === 1 ? 'Next: what you eat' : 'Create account'}</button>
+          {mode === 'signup' && step === 2 && <button type="button" className="link" onClick={() => setStep(1)}>Back</button>}
+        </div>
         <p className="switch">
           {mode === 'signup' ? 'Already have an account?' : 'New to Twiggy?'}{' '}
-          <button type="button" className="link" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setError(''); }}>{mode === 'signup' ? 'Log in' : 'Create an account'}</button>
+          <button type="button" className="link" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setStep(1); setError(''); }}>{mode === 'signup' ? 'Log in' : 'Create an account'}</button>
         </p>
       </form>
     </main>
