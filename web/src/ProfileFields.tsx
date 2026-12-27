@@ -38,9 +38,9 @@ export function ProfileFields({ value: v, onChange }: { value: ProfileDraft; onC
       </fieldset>
       <div className="pair">
         <label className="field">City<select value={v.city} onChange={(e) => set({ city: e.target.value, address_line: '' })}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-        <label className="field">Usual budget (₹)<input inputMode="numeric" value={v.budget} placeholder="No limit" onChange={(e) => set({ budget: e.target.value.replace(/\D/g, '').slice(0, 5) })} /></label>
+        <label className="field">Usual budget (₹)<input inputMode="numeric" name="budget" autoComplete="off" value={v.budget} placeholder="No limit" onChange={(e) => set({ budget: e.target.value.replace(/\D/g, '').slice(0, 5) })} /></label>
       </div>
-      <label className="field">Delivery address<input value={v.address_line} placeholder="Flat, street, area" maxLength={200} onChange={(e) => set({ address_line: e.target.value })} /></label>
+      <label className="field">Delivery address<input value={v.address_line} placeholder="Flat, street, area" name="address" autoComplete="street-address" maxLength={200} onChange={(e) => set({ address_line: e.target.value })} /></label>
     </>
   );
 }

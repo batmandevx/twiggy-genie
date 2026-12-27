@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { api, type User } from './api.ts';
 import { Leaf } from './Leaf.tsx';
+import { lean, Rise } from './motion.tsx';
 import { draftOf, ProfileFields, toBody } from './ProfileFields.tsx';
+
+const MEAL = ['Hyderabadi biryani', 'Masala dosa', 'Paneer butter masala', 'Idli sambar', 'Gulab jamun'].map((name) => ({ key: name, name }));
 
 export function Auth({ onUser }: { onUser: (u: User) => void }) {
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
@@ -33,26 +36,26 @@ export function Auth({ onUser }: { onUser: (u: User) => void }) {
 
   return (
     <main className="auth">
-      <section className="auth-pitch">
-        <Leaf />
-        <p className="logo">twiggy</p>
-        <h1>Say what you feel like eating. Genie finds it and checks it is safe for you.</h1>
+      <section className="auth-pitch" onPointerMove={lean}>
+        <Leaf dishes={MEAL} />
+        <p className="logo" translate="no">twiggy</p>
+        <Rise text="Say your craving. Genie keeps it safe." />
+        <div className="demo">
+          <button className="btn btn-main" disabled={busy} onClick={demo}>Try the demo</button>
+          <p>No account needed. You play a vegetarian with a peanut allergy.</p>
+        </div>
         <div className="sample" aria-label="Example conversation">
           <p className="bubble mine">kuch teekha under ₹300, no peanuts</p>
           <p className="bubble">1 × Mysore Masala Dosa from Sweet Corner 85: ₹272, about 20 minutes. Shall I place it?</p>
           <p className="bubble mine">haan</p>
         </div>
-        <div className="demo">
-          <button className="btn btn-yes" disabled={busy} onClick={demo}>Try the demo</button>
-          <p>No account needed. You start as a vegetarian in Bengaluru with a peanut allergy.</p>
-        </div>
       </section>
       <form className="auth-form" onSubmit={submit}>
         <h2>{mode === 'signup' ? 'Create your account' : 'Log in'}</h2>
-        {mode === 'signup' && <label className="field">Name<input required value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>}
-        <label className="field">Email<input required type="email" value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} /></label>
+        {mode === 'signup' && <label className="field">Name<input required name="name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>}
+        <label className="field">Email<input required type="email" name="email" spellCheck={false} value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} /></label>
         <label className="field">Password
-          <input required type="password" minLength={mode === 'signup' ? 8 : undefined} value={password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} onChange={(e) => setPassword(e.target.value)} />
+          <input required type="password" name="password" minLength={mode === 'signup' ? 8 : undefined} value={password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} onChange={(e) => setPassword(e.target.value)} />
           {mode === 'signup' && <span className="hint">At least 8 characters</span>}
         </label>
         {mode === 'signup' && <ProfileFields value={profile} onChange={setProfile} />}

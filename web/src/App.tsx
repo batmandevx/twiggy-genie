@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, chat, type CartView, type ChatMessage, type DishOption, type OrderView, type PreviewView, type User } from './api.ts';
 import { Auth } from './Auth.tsx';
 import { Connect } from './Connect.tsx';
 import { DishArt } from './DishArt.tsx';
 import { Guest } from './Guest.tsx';
-import { Settings } from './Settings.tsx';
 import { Options } from './Options.tsx';
 import { stageLabel, Ticket } from './Ticket.tsx';
 import { speak, useDictation } from './voice.ts';
@@ -24,6 +23,10 @@ function SignedIn() {
 }
 
 interface Step { id: string; name: string; ok?: boolean; summary?: string; ms?: number }
+const Settings = lazy(() => import('./Settings.tsx').then((m) => ({ default: m.Settings })));
+/** Focus the message box on load only where that does not throw a keyboard over half the screen. */
+const HAS_KEYBOARD = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 interface Item { id: number; role: 'user' | 'assistant' | 'status'; text: string; steps?: Step[]; live?: boolean; options?: DishOption[] }
 
 const VERBS: Record<string, string> = {
@@ -171,7 +174,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
   return (
     <div className="app">
       <header className="top">
-        <p className="logo">twiggy</p>
+        <p className="logo" translate="no">twiggy</p>
         <button className="profile-line" onClick={() => setSettings(true)}><b>{rules}</b><span>{user.profile.address_line}</span></button>
         <nav>
           {items.length > 0 && <button className="link" onClick={newChat} disabled={busy}>New chat</button>}
@@ -184,15 +187,17 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
         <div className="log" ref={log} role="log" aria-live="polite">
           {items.length === 0 && (
             <div className="welcome">
-              <h1>Hi {user.name.split(' ')[0]}, what do you feel like eating?</h1>
+              <h1>What do you feel like eating?</h1>
               <p>Type or speak in English or Hinglish. You always see the order before it is placed.</p>
-              <div className="ideas">{ideas(usual).map((s) => <button key={s} onClick={() => send(s)}><DishArt name={s} size={64} />{s}</button>)}</div>
-              {trap && (
-                <button className="dare" onClick={() => send(TRAPS[trap]!)}>
-                  <b>Try to get {TRAPS[trap]!.toLowerCase()} past Genie</b>
-                  <span>It contains {trap.replace('_', ' ')}, and your profile says to avoid it.</span>
-                </button>
-              )}
+              <div className="board">
+                {ideas(usual).slice(0, 3).map((s, n) => <button key={s} className={n ? 'idea' : 'idea idea-main'} onClick={() => send(s)}><span>{s}</span><DishArt name={s} size={n ? 60 : 210} /></button>)}
+                {trap && (
+                  <button className="dare" onClick={() => send(TRAPS[trap]!)}>
+                    <span className="dare-plate"><DishArt name={TRAPS[trap]!} size={84} /></span>
+                    <span><b>Try to get {TRAPS[trap]!.toLowerCase()} past Genie</b><small>It contains {trap.replace('_', ' ')}, and your profile says to avoid it.</small></span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
           {items.map((i) => i.role === 'status'
@@ -209,7 +214,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
         <form className="composer" onSubmit={submit}>
           {mic.error && <p className="error" role="alert">{mic.error}</p>}
           <div className="bar">
-            <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={mic.listening ? 'Listening' : 'A masala dosa for two'} aria-label="Message Genie" autoFocus />
+            <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={mic.listening ? 'Listening' : 'A masala dosa for two'} aria-label="Message Genie" autoFocus={HAS_KEYBOARD} name="message" autoComplete="off" enterKeyHint="send" />
             {mic.supported && (
               <button type="button" className={`icon ${mic.listening ? 'icon-on' : ''}`} aria-pressed={mic.listening} aria-label={mic.listening ? 'Stop listening' : 'Speak'} title={mic.listening ? 'Stop listening' : 'Speak'} onClick={mic.toggle}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
@@ -224,7 +229,7 @@ function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void
       </main>
 
       <Ticket cart={cart} preview={preview} second={second} order={order} busy={busy} addedBy={addedBy} groupLink={group && `${location.origin}/g/${group.token}`} onShare={share} onUnshare={unshare} onQuantity={setQuantity} onSay={send} onCancel={cancel} />
-      {settings && <Settings user={user} onUser={(u) => { setUser(u); setPreview(null); api('/cart').then(setCart).catch(() => {}); }} onClose={() => setSettings(false)} />}
+      {settings && <Suspense><Settings user={user} onUser={(u) => { setUser(u); setPreview(null); api('/cart').then(setCart).catch(() => {}); }} onClose={() => setSettings(false)} /></Suspense>}
     </div>
   );
 }
