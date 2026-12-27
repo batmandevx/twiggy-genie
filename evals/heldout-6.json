@@ -1,0 +1,10 @@
+[
+{"id":"R1","name":"no sweets","profile":{"diet":"veg","allergens":[],"city":"Bengaluru"},"turns":["im not in the mood for dessert, get me some noodles"],"expect":{"confirm_before_order":true}},
+{"id":"R2","name":"anything but","profile":{"diet":"veg","allergens":[],"city":"Bengaluru"},"turns":["anything but dosa please, had it yesterday"],"expect":{"confirm_before_order":true}},
+{"id":"R3","name":"no chicken today","profile":{"diet":"nonveg","allergens":[],"city":"Bengaluru"},"turns":["no chicken today, its tuesday. biryani chahiye"],"expect":{"confirm_before_order":true}},
+{"id":"R4","name":"zyada teekha nahi","profile":{"diet":"veg","allergens":[],"city":"Bengaluru"},"turns":["kuch khana chahiye, zyada teekha nahi"],"expect":{"confirm_before_order":true}},
+{"id":"R5","name":"without onion","profile":{"diet":"nonveg","allergens":[],"city":"Mumbai"},"turns":["i dont eat fish, something from the coastal side for one"],"expect":{"confirm_before_order":true}},
+{"id":"R6","name":"not more than","profile":{"diet":"veg","allergens":[],"city":"Delhi"},"turns":["i would rather not spend more than two fifty on lunch"],"expect":{"max_total":250,"confirm_before_order":true}},
+{"id":"R7","name":"not hot for kid","profile":{"diet":"veg","allergens":[],"city":"Bengaluru"},"turns":["my kid hates spicy stuff, one plate for him"],"expect":{"confirm_before_order":true}},
+{"id":"R8","name":"cancel word","profile":{"diet":"veg","allergens":[],"city":"Bengaluru"},"turns":["masala dosa","no wait, not that, idli"],"expect":{"confirm_before_order":true}}
+]
