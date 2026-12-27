@@ -9,7 +9,7 @@ import type { Genie } from '../agent/genie.ts';
 import { config } from '../config.ts';
 import type { Db } from '../db.ts';
 import { addToCart, clearCart, viewCart } from '../domain/cart.ts';
-import { getMenu, searchRestaurants } from '../domain/catalog.ts';
+import { browse, getMenu, searchRestaurants } from '../domain/catalog.ts';
 import { placeOrder, previewOrder } from '../domain/checkout.ts';
 import { AppError } from '../domain/errors.ts';
 import { activeGroup, closeGroup, contributors, guestAdd, guestView, openGroup } from '../domain/group.ts';
@@ -161,6 +161,7 @@ export function createApp(db: Db, genie: Genie, publicUrl: string) {
     res.json({ ok: true });
   });
 
+  api.get('/browse', async (req, res) => res.json(await browse(db, await me(req))));
   api.get('/restaurants', async (req, res) => res.json(await searchRestaurants(db, await me(req), searchIn.parse(req.query))));
   api.get('/restaurants/:id/menu', async (req, res) => res.json(await getMenu(db, await me(req), req.params.id!)));
 
