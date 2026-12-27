@@ -13,9 +13,14 @@ export interface Db extends Sql {
   close(): Promise<void>;
 }
 
+/** Public databases (Neon) need SSL. Local ones, and private-network hosts like Render's "dpg-abc-a", do not offer it. */
+export function needsSsl(url: string): boolean {
+  const { hostname, searchParams } = new URL(url);
+  return hostname.includes('.') && hostname !== '127.0.0.1' && searchParams.get('sslmode') !== 'disable';
+}
+
 function hosted(url: string): Db {
-  const local = /@(localhost|127\.0\.0\.1)|sslmode=disable/.test(url);
-  const pool = new pg.Pool({ connectionString: url, max: 10, ssl: local ? undefined : { rejectUnauthorized: true } });
+  const pool = new pg.Pool({ connectionString: url, max: 10, ssl: needsSsl(url) ? { rejectUnauthorized: true } : undefined });
   pool.on('error', (e) => console.error('pg pool error', e.message));
   return {
     query: async (text, params) => (await pool.query(text, params)).rows as any,
